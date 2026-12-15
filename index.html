@@ -125,11 +125,72 @@
       color: #b91c1c;
       border: 1px solid #fca5a5;
     }
+
+    /* หน้าจอโหลดก่อนเข้าร้าน (Pre-loader Splash Screen) */
+    #shopPreloaderScreen {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(179, 233, 255, 0.55) 0, transparent 38%),
+        radial-gradient(circle at 80% 80%, rgba(179, 233, 255, 0.5) 0, transparent 40%),
+        linear-gradient(180deg, #ffffff 0%, #f4fbff 100%);
+      transition: opacity 0.6s ease, visibility 0.6s ease, transform 0.6s ease;
+    }
+    #shopPreloaderScreen.preloader-hidden {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+    @keyframes logoBounceCute {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
+    }
+    .preloader-logo-anim {
+      animation: logoBounceCute 2.4s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="pb-16">
+  <!-- หน้าจอโหลดก่อนเข้าร้าน (Pre-loader) -->
+  <div id="shopPreloaderScreen" class="fixed inset-0 z-[120] flex flex-col items-center justify-center p-5 select-none">
+    <div class="glass-card rounded-[2.8rem] border-2 border-[#B3E9FF] bg-white/95 px-7 py-9 sm:px-12 sm:py-11 max-w-sm w-full flex flex-col items-center text-center shadow-2xl relative overflow-hidden">
+      <div class="absolute top-3.5 left-5 text-sky-300 text-sm sparkle-float">✦</div>
+      <div class="absolute top-4 right-5 text-sky-300 text-sm sparkle-float" style="animation-delay: 1.2s;">🎀</div>
+      <div class="absolute bottom-3.5 left-6 text-sky-300 text-xs sparkle-float" style="animation-delay: 0.7s;">🩵</div>
+      <div class="absolute bottom-3.5 right-6 text-sky-300 text-xs sparkle-float" style="animation-delay: 1.8s;">✨</div>
+
+      <!-- โลโก้ร้าน -->
+      <div class="relative mb-5 preloader-logo-anim">
+        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-[#B3E9FF] bg-white shadow-xl overflow-hidden flex items-center justify-center">
+          <img id="preloaderLogoImg" src="" alt="AllAboutCCreamShop Logo" class="w-full h-full object-cover" />
+        </div>
+        <span class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#B3E9FF] border-2 border-white text-sky-900 flex items-center justify-center text-xs shadow">
+          <i class="fa-solid fa-sparkles"></i>
+        </span>
+      </div>
+
+      <!-- ข้อความสถานะ Loading… -> Welcome to CCream Shop -->
+      <h2 id="preloaderStatusText" class="text-lg sm:text-xl font-bold text-sky-950 tracking-wide min-h-[2rem] flex items-center justify-center transition-all duration-300">
+        Loading…
+      </h2>
+      <p id="preloaderPercentText" class="text-xs font-semibold text-sky-600 mt-1">0%</p>
+
+      <!-- หลอดสถานะโหลด -->
+      <div class="w-full h-4 rounded-full bg-[#eef9ff] border border-[#B3E9FF] p-0.5 mt-4 overflow-hidden shadow-inner">
+        <div id="preloaderProgressBar"
+          class="h-full rounded-full bg-gradient-to-r from-[#B3E9FF] via-[#7cd4fb] to-[#38bdf8] transition-all duration-200 ease-out"
+          style="width: 0%;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- กล่องแจ้งเตือนแบบน่ารัก (แทน alert/confirm) -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-[90] flex flex-col gap-2 max-w-[92vw] sm:max-w-sm"></div>
+
+  <!-- แถบสถานะกำลังอัปโหลดไฟล์ขึ้น Supabase Storage -->
+  <div id="storageUploadStatusBar" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[95] px-5 py-2.5 rounded-full bg-white border-2 border-[#B3E9FF] shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-bold text-sky-950">
+    <i class="fa-solid fa-cloud-arrow-up fa-bounce text-sky-500"></i>
+    <span id="storageUploadStatusText">กำลังอัปโหลดไฟล์ขึ้น Supabase Storage...</span>
+  </div>
 
   <!-- แจ้งเตือนแอดมินเมื่อมีออเดอร์เติมเกมใหม่ -->
   <div id="adminOrderBanner" class="hidden fixed top-16 right-4 z-[85] max-w-[92vw] sm:max-w-sm rounded-[2rem] bg-white border-2 border-[#B3E9FF] p-4 shadow-2xl">
@@ -257,7 +318,7 @@
           </div>
           <div class="min-w-0">
             <h2 class="text-sm sm:text-lg font-bold text-sky-950 truncate">ระบบจัดการหลังบ้าน (Admin Panel)</h2>
-            <p id="adminSyncStatusText" class="text-[11px] text-sky-800 truncate">เชื่อมต่อฐานข้อมูล Supabase จริงและอัปเดตหน้าร้านอัตโนมัติ</p>
+            <p id="adminSyncStatusText" class="text-[11px] text-sky-800 truncate">เชื่อมต่อ Supabase Database & Storage จริงและอัปเดตหน้าร้านอัตโนมัติ</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -281,7 +342,7 @@
     </div>
   </div>
 
-  <!-- โมดอลครอบตัด / ปรับขนาดรูปภาพ และบีบอัดก่อนบันทึก -->
+  <!-- โมดอลครอบตัด / ปรับขนาดรูปภาพ และบีบอัดก่อนอัปโหลดขึ้น Supabase Storage -->
   <div id="imageCropModal" class="hidden fixed inset-0 z-[80] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-[2.5rem] border-2 border-[#B3E9FF] w-full max-w-xl p-5 sm:p-6 shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between mb-3">
@@ -294,7 +355,7 @@
       </div>
       <div class="bg-[#fafdff] rounded-[2rem] p-3 border border-[#d4f2ff] flex flex-col items-center">
         <canvas id="cropPreviewCanvas" class="max-w-full max-h-[42vh] rounded-2xl border border-[#B3E9FF] bg-white shadow-inner"></canvas>
-        <p class="text-[11px] text-sky-800 mt-2 text-center">ตัวอย่างภาพหลังครอบตัดและบีบอัด (ลดขนาดไฟล์อัตโนมัติก่อนบันทึก)</p>
+        <p class="text-[11px] text-sky-800 mt-2 text-center">ตัวอย่างภาพหลังครอบตัดและบีบอัด (อัปโหลดขึ้น Supabase Storage อัตโนมัติ)</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-xs">
         <div>
@@ -312,8 +373,8 @@
       </div>
       <div class="mt-5 flex justify-end gap-2">
         <button type="button" onclick="closeCropModal()" class="px-4 py-2 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">ยกเลิก</button>
-        <button type="button" onclick="confirmCroppedImage()" class="px-5 py-2 rounded-full bg-gradient-to-r from-[#B3E9FF] to-[#8ad8fa] text-sky-950 text-xs font-bold shadow hover:brightness-95">
-          <i class="fa-solid fa-check mr-1"></i> บันทึกรูปภาพนี้
+        <button id="confirmCropUploadBtn" type="button" onclick="confirmCroppedImage(this)" class="px-5 py-2 rounded-full bg-gradient-to-r from-[#B3E9FF] to-[#8ad8fa] text-sky-950 text-xs font-bold shadow hover:brightness-95">
+          <i class="fa-solid fa-cloud-arrow-up mr-1"></i> อัปโหลดและบันทึกรูปภาพนี้
         </button>
       </div>
     </div>
@@ -322,10 +383,8 @@
   <!-- โมดอลดูรูปภาพขนาดเต็ม + รองรับไฮไลท์สไตล์ IG Story และแกลเลอรีเลื่อนดูรูปทั้งหมด -->
   <div id="imageLightboxModal" class="hidden fixed inset-0 z-[85] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" onclick="closeLightbox()">
     <div class="max-w-4xl w-full flex flex-col items-center relative" onclick="event.stopPropagation()">
-      <!-- แถบ Story Progress ด้านบน (แสดงเมื่อมีหลายรูป) -->
       <div id="lightboxStoryBars" class="hidden w-full max-w-md flex items-center gap-1.5 mb-2.5 px-1"></div>
 
-      <!-- แถบหัวข้อและปุ่มปิด -->
       <div class="w-full max-w-2xl flex items-center justify-between gap-2 mb-2.5 px-1">
         <div id="lightboxCaption" class="px-4 py-1 rounded-full bg-white/95 text-sky-950 border border-[#B3E9FF] text-xs sm:text-sm font-bold shadow truncate"></div>
         <button type="button" onclick="closeLightbox()" class="w-9 h-9 rounded-full bg-white text-sky-800 border border-[#B3E9FF] shadow-lg flex items-center justify-center hover:bg-[#B3E9FF] shrink-0">
@@ -333,7 +392,6 @@
         </button>
       </div>
 
-      <!-- ภาพหลัก + ปุ่มลูกศรเลื่อนซ้ายขวา -->
       <div class="relative w-full flex items-center justify-center">
         <button id="lightboxPrevBtn" type="button" onclick="stepLightbox(-1, event)"
           class="hidden w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 hover:bg-[#B3E9FF] text-sky-950 border-2 border-[#B3E9FF] shadow-xl flex items-center justify-center absolute left-2 sm:left-4 z-10 transition">
@@ -348,27 +406,299 @@
         </button>
       </div>
 
-      <!-- แถบภาพย่อด้านล่าง (Thumbnail Strip) สำหรับกดเลือกดูรูปทั้งหมด -->
       <div id="lightboxThumbs" class="hidden mt-3 flex items-center gap-2 overflow-x-auto max-w-full px-3 py-2 rounded-full bg-white/95 border border-[#B3E9FF] shadow-lg"></div>
     </div>
   </div>
 
   <script>
     /* =========================================================================
-       0. การเชื่อมต่อ Supabase (ใช้เฉพาะ Project URL และ Publishable / Anon Key)
+       0. การเชื่อมต่อ Supabase & ตั้งค่า Supabase Storage Buckets + ตัวกรองความปลอดภัย
+       (หมายเหตุ: หาก Restore/สร้างโปรเจกต์ใหม่ ให้ตรวจ Project URL และ Publishable Key ด้านล่างให้ตรงกับ Dashboard)
        ========================================================================= */
     const SUPABASE_URL = 'https://misuwollspbhgikzazkx.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY =
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1pc3V3b2xsc3BiaGdpa3phemt4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTYxMTksImV4cCI6MjExMjg5MjExOX0.Lyo4xOR2jn6sweGMO-qtTnG3drvluiWdvT38Zcjo1u0';
 
+    const STORAGE_PUBLIC_BUCKET = 'shop-public';
+    const STORAGE_PRIVATE_BUCKET = 'shop-private';
+
+    const ALLOWED_IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    const ALLOWED_CUSTOMER_IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+    const ALLOWED_VIDEO_MIMES = ['video/mp4', 'video/webm', 'video/quicktime'];
+
+    const MAX_CUSTOMER_IMAGE_BYTES = 5 * 1024 * 1024; // 5MB
+    const MAX_ADMIN_IMAGE_BYTES = 8 * 1024 * 1024;    // 8MB
+    const MAX_ADMIN_VIDEO_BYTES = 50 * 1024 * 1024;   // 50MB
+
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
       auth: {
         persistSession: true,
-        autoRefreshToken: true
+        autoRefreshToken: true,
+        detectSessionInUrl: false
       }
     });
 
-    /* ตัวช่วยป้องกันการกดปุ่มซ้ำ (Double-Submit Guard) */
+    /* ตัวช่วยดึงข้อมูลพร้อม Retry อัตโนมัติ (รองรับกรณี Supabase เพิ่ง Restore/Resume หรือเน็ตช้า) */
+    function sleepMs(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    async function fetchWithTimeoutAndRetry(queryFactory, retries = 2, timeoutMs = 12000) {
+      let lastError = null;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Request timeout')), timeoutMs)
+          );
+          const result = await Promise.race([queryFactory(), timeoutPromise]);
+          if (result && result.error) {
+            const errMsg = String(result.error.message || '').toLowerCase();
+            // หากพบ JWT เก่าหมดอายุหลัง Restore ให้ล้าง Session เก่าแล้วลองใหม่ทันที
+            if (errMsg.includes('jwt') || errMsg.includes('refresh token') || result.error.code === 'PGRST301') {
+              await supabaseClient.auth.signOut({ scope: 'local' }).catch(() => {});
+              uiState.isAdminAuthenticated = false;
+              uiState.adminUser = null;
+              continue;
+            }
+            lastError = result.error;
+          } else {
+            return result;
+          }
+        } catch (err) {
+          lastError = err;
+        }
+        if (attempt < retries) {
+          await sleepMs(1200 * (attempt + 1));
+        }
+      }
+      return { data: null, error: lastError || new Error('Failed to fetch') };
+    }
+
+    /* แปลง Error จากฐานข้อมูล/ระบบให้เป็นข้อความปลอดภัย ไม่เปิดเผยชื่อตารางหรือโครงสร้างภายใน */
+    function formatSafeErrorMessage(err, fallbackMsg = 'ไม่สามารถดำเนินการได้ในขณะนี้ กรุณาลองใหม่อีกครั้งค่ะ') {
+      if (!err) return fallbackMsg;
+      const code = String(err.code || '');
+      const msg = String(err.message || '').toLowerCase();
+      if (code === '23505' || msg.includes('duplicate key')) {
+        return 'ข้อมูลนี้มีอยู่ในระบบแล้ว ไม่สามารถใช้ซ้ำได้ค่ะ';
+      }
+      if (code === '42501' || msg.includes('row-level security') || msg.includes('permission denied')) {
+        return 'ไม่มีสิทธิ์ทำรายการนี้ กรุณาตรวจสอบสิทธิ์การเข้าใช้งานค่ะ';
+      }
+      if (msg.includes('invalid login credentials')) {
+        return 'อีเมลหรือรหัสผ่านผู้ดูแลร้านไม่ถูกต้องค่ะ';
+      }
+      if (msg.includes('jwt') || msg.includes('session')) {
+        return 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้งค่ะ';
+      }
+      if (msg.includes('timeout') || msg.includes('network') || msg.includes('fetch') || msg.includes('503')) {
+        return 'การเชื่อมต่อฐานข้อมูลล่าช้าหรือเซิร์ฟเวอร์กำลังเริ่มทำงาน กรุณารอสักครู่แล้วกดลองใหม่ค่ะ';
+      }
+      return fallbackMsg;
+    }
+
+    /* ตรวจสอบ URL ที่ใช้ใน src ของรูปภาพและวิดีโอ เพื่อป้องกัน DOM XSS */
+    function sanitizeMediaSrc(rawUrl, fallbackUrl = '') {
+      const val = String(rawUrl || '').trim();
+      if (!val) return fallbackUrl;
+      if (/^https?:\/\//i.test(val) || /^blob:/i.test(val)) {
+        return escapeHtml(val);
+      }
+      if (/^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);/i.test(val)) {
+        return escapeHtml(val);
+      }
+      return fallbackUrl;
+    }
+
+    /* ตรวจสอบ Magic Bytes หัวไฟล์จริง ป้องกันการเปลี่ยนนามสกุลไฟล์ปลอมเป็นรูปหรือวิดีโอ */
+    async function verifyFileMagicBytes(file) {
+      if (!file || typeof file.slice !== 'function') return false;
+      const headerBuffer = await file.slice(0, 16).arrayBuffer();
+      const bytes = new Uint8Array(headerBuffer);
+      if (bytes.length < 4) return false;
+
+      if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+        return file.type === 'image/jpeg';
+      }
+      if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+        return file.type === 'image/png';
+      }
+      if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) {
+        return file.type === 'image/gif';
+      }
+      if (
+        bytes.length >= 12 &&
+        bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+        bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
+      ) {
+        return file.type === 'image/webp';
+      }
+      if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) {
+        return file.type === 'video/webm';
+      }
+      if (
+        bytes.length >= 8 &&
+        bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70
+      ) {
+        return file.type === 'video/mp4' || file.type === 'video/quicktime';
+      }
+      return false;
+    }
+
+    /* แสดง/ซ่อนสถานะกำลังอัปโหลดไฟล์ขึ้น Supabase Storage */
+    let activeStorageUploads = 0;
+    function setStorageUploadStatus(isUploading, label = 'กำลังอัปโหลดไฟล์ขึ้น Supabase Storage...') {
+      const bar = document.getElementById('storageUploadStatusBar');
+      const textEl = document.getElementById('storageUploadStatusText');
+      if (isUploading) {
+        activeStorageUploads++;
+        if (textEl) textEl.textContent = label;
+        if (bar) bar.classList.remove('hidden');
+      } else {
+        activeStorageUploads = Math.max(0, activeStorageUploads - 1);
+        if (activeStorageUploads === 0 && bar) {
+          bar.classList.add('hidden');
+        }
+      }
+    }
+
+    function buildUniqueStoragePath(folder, mimeType) {
+      const extMap = {
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp',
+        'image/gif': 'gif',
+        'video/mp4': 'mp4',
+        'video/webm': 'webm',
+        'video/quicktime': 'mov'
+      };
+      const ext = extMap[mimeType] || 'bin';
+      const rand =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID().slice(0, 12)
+          : Math.random().toString(36).slice(2, 12);
+      const cleanFolder = String(folder || 'general').replace(/^\/+|\/+$/g, '');
+      return `${cleanFolder}/${Date.now()}-${rand}.${ext}`;
+    }
+
+    function canvasToBlobAsync(canvas, mimeType = 'image/jpeg', quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(
+          (blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('ไม่สามารถบีบอัดไฟล์รูปภาพได้'));
+          },
+          mimeType,
+          quality
+        );
+      });
+    }
+
+    async function validateUploadFile(file, allowedMimes, maxBytes) {
+      if (!file) return { ok: false, message: 'ไม่พบไฟล์ที่เลือก' };
+      if (!allowedMimes.includes(file.type)) {
+        return {
+          ok: false,
+          message: 'ไม่รองรับชนิดไฟล์ที่เลือก กรุณาเลือกเฉพาะไฟล์รูปภาพหรือวิดีโอที่กำหนดค่ะ'
+        };
+      }
+      if (file.size > maxBytes) {
+        const maxMb = Math.round((maxBytes / (1024 * 1024)) * 10) / 10;
+        return {
+          ok: false,
+          message: `ขนาดไฟล์ใหญ่เกินกำหนด (สูงสุดไม่เกิน ${maxMb} MB)`
+        };
+      }
+      const validHeader = await verifyFileMagicBytes(file);
+      if (!validHeader) {
+        return {
+          ok: false,
+          message: 'เนื้อหาไฟล์ไม่ตรงกับนามสกุลไฟล์ที่เลือก กรุณาตรวจสอบไฟล์อีกครั้งค่ะ'
+        };
+      }
+      return { ok: true };
+    }
+
+    async function uploadBlobToPublicStorage(blobOrFile, folder, requireAdmin = false) {
+      if (requireAdmin) {
+        const isAdmin = await verifyCurrentAdminSession();
+        if (!isAdmin) {
+          throw new Error('ไม่มีสิทธิ์แอดมิน ไม่สามารถอัปโหลดไฟล์ได้');
+        }
+      }
+      const mimeType = blobOrFile.type || 'image/jpeg';
+      const filePath = buildUniqueStoragePath(folder, mimeType);
+
+      setStorageUploadStatus(true, 'กำลังอัปโหลดไฟล์ไปยังพื้นที่จัดเก็บสาธารณะ...');
+      try {
+        const { error: uploadErr } = await supabaseClient.storage
+          .from(STORAGE_PUBLIC_BUCKET)
+          .upload(filePath, blobOrFile, {
+            contentType: mimeType,
+            cacheControl: '3600',
+            upsert: false
+          });
+        if (uploadErr) {
+          throw new Error(formatSafeErrorMessage(uploadErr, 'อัปโหลดไฟล์ไม่สำเร็จ กรุณาลองใหม่ค่ะ'));
+        }
+
+        const { data: pubData } = supabaseClient.storage
+          .from(STORAGE_PUBLIC_BUCKET)
+          .getPublicUrl(filePath);
+
+        if (!pubData || !pubData.publicUrl) {
+          throw new Error('ไม่สามารถสร้างลิงก์รูปภาพได้');
+        }
+        return pubData.publicUrl;
+      } finally {
+        setStorageUploadStatus(false);
+      }
+    }
+
+    async function uploadBlobToPrivateStorage(blobOrFile, folder, requireAdmin = false) {
+      if (requireAdmin) {
+        const isAdmin = await verifyCurrentAdminSession();
+        if (!isAdmin) {
+          throw new Error('ไม่มีสิทธิ์แอดมิน ไม่สามารถอัปโหลดไฟล์ส่วนตัวได้');
+        }
+      }
+      const mimeType = blobOrFile.type || 'image/jpeg';
+      const filePath = buildUniqueStoragePath(folder, mimeType);
+
+      setStorageUploadStatus(true, 'กำลังอัปโหลดไฟล์แบบปลอดภัย (Private Storage)...');
+      try {
+        const { error: uploadErr } = await supabaseClient.storage
+          .from(STORAGE_PRIVATE_BUCKET)
+          .upload(filePath, blobOrFile, {
+            contentType: mimeType,
+            cacheControl: '300',
+            upsert: false
+          });
+        if (uploadErr) {
+          throw new Error(formatSafeErrorMessage(uploadErr, 'อัปโหลดไฟล์ส่วนตัวไม่สำเร็จ กรุณาลองใหม่ค่ะ'));
+        }
+
+        return filePath;
+      } finally {
+        setStorageUploadStatus(false);
+      }
+    }
+
+    async function resolvePrivateStorageSignedUrl(storedPathOrUrl, expiresInSeconds = 300) {
+      const val = (storedPathOrUrl || '').trim();
+      if (!val) return '';
+      if (/^(https?:\/\/|data:)/i.test(val)) return val;
+
+      const { data, error } = await supabaseClient.storage
+        .from(STORAGE_PRIVATE_BUCKET)
+        .createSignedUrl(val, expiresInSeconds);
+
+      if (error || !data || !data.signedUrl) {
+        throw new Error('ไม่สามารถเปิดไฟล์ส่วนตัวได้ในขณะนี้ กรุณาลองใหม่ค่ะ');
+      }
+      return data.signedUrl;
+    }
+
     const busyActionKeys = new Set();
     async function runWithActionLock(lockKey, btnOrFn, asyncTask) {
       if (busyActionKeys.has(lockKey)) return null;
@@ -430,7 +760,8 @@
       const trimmed = (rawUrl || '').trim();
       if (!trimmed || trimmed === '#') return '';
       if (/^(https?:\/\/|mailto:|tel:|line:\/\/|tg:\/\/)/i.test(trimmed)) return trimmed;
-      return 'https://' + trimmed;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(trimmed)) return 'https://' + trimmed;
+      return '';
     }
 
     function openSafeExternalLink(rawUrl, e) {
@@ -445,7 +776,6 @@
 
     const OWN_LOYALTY_KEY = 'allaboutccreamshop_my_owned_loyalty_names_v1';
 
-    /* รายชื่อสะสมแต้มที่เจ้าของเครื่องนี้เป็นคนสร้างและถือสิทธิ์ดูแต้มเองเท่านั้น */
     function loadOwnedLoyaltyNames() {
       try {
         const raw = localStorage.getItem(OWN_LOYALTY_KEY);
@@ -478,7 +808,6 @@
       return myOwnedLoyaltyNames.some((n) => n.trim().toLowerCase() === clean);
     }
 
-    /* รายการไอคอนประดับแท็บสำหรับให้แอดมินเลือก */
     const TAB_ICON_CHOICES = [
       { value: 'fa-store', label: 'ร้านค้า (Store)' },
       { value: 'fa-heart', label: 'หัวใจ (Heart)' },
@@ -514,7 +843,7 @@
     ];
 
     /* =========================================================================
-       2. โครงสร้างข้อมูลกลางที่ดึงจาก Supabase จริง (ไม่ใช้ข้อมูลตัวอย่างปลอม)
+       2. โครงสร้างข้อมูลกลางที่ดึงจาก Supabase จริง
        ========================================================================= */
     function createEmptyLiveState() {
       return {
@@ -592,25 +921,28 @@
       reviewName: '',
       reviewAnonymous: false,
       reviewText: '',
-      reviewImageData: '',
+      reviewImagePreview: '',
+      reviewImageBlob: null,
       /* เติมเกม */
       selectedGameId: null,
       selectedPackageId: null,
       topupPlayerId: '',
       topupNote: '',
       topupTransferName: myOwnedLoyaltyNames[0] || '',
-      topupSlipImage: '',
+      topupSlipPreview: '',
+      topupSlipBlob: null,
       /* ขายคลิปสำเร็จ */
       clipCart: [],
       showClipCheckout: false,
-      clipSlipImage: '',
+      clipSlipPreview: '',
+      clipSlipBlob: null,
       clipTransferName: myOwnedLoyaltyNames[0] || '',
-      clipUnlockedIds: [],
+      clipUnlockedOrders: {}, // { [clipId]: orderCode }
       showCustomClipModal: false,
       customClipStep: 0,
       /* คิวงาน */
       queueSearchQuery: '',
-      /* สะสมแต้ม (รีเซ็ตชื่อที่เช็คแต้มทุกครั้งที่เข้าเว็บใหม่หรือสลับแท็บ) */
+      /* สะสมแต้ม */
       loyaltyActiveName: '',
       loyaltyCheckInput: '',
       loyaltyRegisterName: '',
@@ -642,7 +974,14 @@
     async function verifyCurrentAdminSession() {
       try {
         const { data: sessionData, error: sessionErr } = await supabaseClient.auth.getSession();
-        if (sessionErr || !sessionData || !sessionData.session || !sessionData.session.user) {
+        if (sessionErr) {
+          // หาก Session เก่าหมดอายุหลัง Restore โปรเจกต์ ให้ล้างออกทันทีไม่ให้ขัดขวางการโหลดหน้าร้าน
+          await supabaseClient.auth.signOut({ scope: 'local' }).catch(() => {});
+          uiState.isAdminAuthenticated = false;
+          uiState.adminUser = null;
+          return false;
+        }
+        if (!sessionData || !sessionData.session || !sessionData.session.user) {
           uiState.isAdminAuthenticated = false;
           uiState.adminUser = null;
           return false;
@@ -690,25 +1029,25 @@
           contactsRes,
           bgmRes
         ] = await Promise.all([
-          supabaseClient.from('shop_settings').select('*').eq('id', 1).maybeSingle(),
-          supabaseClient.from('payment_accounts').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-          supabaseClient.from('navigation_tabs').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-          supabaseClient.from('store_highlights').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-          supabaseClient.from('store_services').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-          supabaseClient.from('reviews').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
-          supabaseClient.from('games').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-          supabaseClient.from('game_packages').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-          supabaseClient.from('ready_clips').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
-          supabaseClient.from('queues').select('*').order('queue_date', { ascending: true }).order('queue_time', { ascending: true }),
-          supabaseClient.from('banner_styles').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-          supabaseClient.from('banner_sample_groups').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-          supabaseClient.from('banner_galleries').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-          supabaseClient.from('service_sections').select('*'),
-          supabaseClient.from('stock_vault_items').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
-          supabaseClient.from('loyalty_members').select('*').order('created_at', { ascending: false }),
-          supabaseClient.from('loyalty_rewards').select('*').order('sort_order', { ascending: true }).order('points_required', { ascending: true }),
-          supabaseClient.from('contacts').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-          supabaseClient.from('bgm_tracks').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('shop_settings').select('*').eq('id', 1).maybeSingle()),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('payment_accounts').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('navigation_tabs').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('store_highlights').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('store_services').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('reviews').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('games').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('game_packages').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('ready_clips').select('id, title, description, price, status, preview_url, sort_order, created_at').order('sort_order', { ascending: true }).order('created_at', { ascending: false })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('queues').select('*').order('queue_date', { ascending: true }).order('queue_time', { ascending: true })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('banner_styles').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('banner_sample_groups').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('banner_galleries').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('service_sections').select('*')),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('stock_vault_items').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('loyalty_members').select('*').order('created_at', { ascending: false })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('loyalty_rewards').select('*').order('sort_order', { ascending: true }).order('points_required', { ascending: true })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('contacts').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })),
+          fetchWithTimeoutAndRetry(() => supabaseClient.from('bgm_tracks').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }))
         ]);
 
         const firstError = [
@@ -723,7 +1062,6 @@
           throw firstError;
         }
 
-        /* 1. shop_settings + payment_accounts */
         const s = settingsRes.data || {};
         const paymentBanner = s.payment_banner_url || DEFAULT_FALLBACK_IMAGES.paymentBanner;
         appState.shop = {
@@ -750,7 +1088,6 @@
           ? s.customer_channels
           : ['LINE', 'Facebook', 'Instagram', 'Discord', 'X (Twitter)'];
 
-        /* 2. bgm_tracks */
         const tracks = (bgmRes.data || []).map((tr) => ({
           id: tr.id,
           title: tr.title,
@@ -767,7 +1104,6 @@
           tracks
         };
 
-        /* 3. navigation_tabs (ผสานกับแท็บหลัก 10 แท็บเพื่อให้ปุ่มและเมนูทำงานครบ) */
         const dbTabs = tabsRes.data || [];
         if (dbTabs.length > 0) {
           const mergedTabs = dbTabs.map((t) => ({
@@ -790,7 +1126,6 @@
           appState.tabs = [...DEFAULT_TABS_BLUEPRINT];
         }
 
-        /* 4. store_highlights */
         appState.highlights = (highlightsRes.data || []).map((h) => {
           const imgs = Array.isArray(h.images) && h.images.length
             ? h.images
@@ -807,7 +1142,6 @@
           };
         });
 
-        /* 5. store_services */
         appState.storeServices = (servicesRes.data || []).map((srv) => ({
           id: srv.id,
           title: srv.title,
@@ -817,7 +1151,6 @@
           sortOrder: srv.sort_order || 0
         }));
 
-        /* 6. reviews */
         appState.reviews = (reviewsRes.data || []).map((r) => ({
           id: r.id,
           reviewerName: r.reviewer_name || 'ลูกค้าผู้น่ารัก💖✨',
@@ -832,7 +1165,6 @@
           sortOrder: r.sort_order || 0
         }));
 
-        /* 7. games & game_packages */
         const allPkgs = packagesRes.data || [];
         appState.games = (gamesRes.data || []).map((g) => ({
           id: g.id,
@@ -852,7 +1184,6 @@
             }))
         }));
 
-        /* 8. ready_clips */
         appState.clips = (clipsRes.data || []).map((c) => ({
           id: c.id,
           title: c.title,
@@ -860,11 +1191,10 @@
           price: Number(c.price || 0),
           status: c.status === 'ออกแล้ว' ? 'ออกแล้ว' : 'ยังอยู่',
           previewUrl: c.preview_url || DEFAULT_FALLBACK_IMAGES.clip,
-          downloadUrl: c.download_url || '',
+          downloadPath: '',
           sortOrder: c.sort_order || 0
         }));
 
-        /* 9. queues */
         appState.queues = (queuesRes.data || []).map((q) => ({
           id: q.id,
           date: q.queue_date || '',
@@ -877,7 +1207,6 @@
           customerName: q.customer_name || ''
         }));
 
-        /* 10. banner_styles, banner_sample_groups, banner_galleries, service_sections */
         const sectionsMap = {};
         (sectionsRes.data || []).forEach((sec) => {
           sectionsMap[sec.section_key] = sec;
@@ -934,7 +1263,6 @@
           prices: Array.isArray(websiteSecDb.prices) ? websiteSecDb.prices : []
         };
 
-        /* 11. stock_vault_items */
         const vaults = { banners: [], cuesheets: [], websites: [] };
         (vaultRes.data || []).forEach((item) => {
           const key = ['banners', 'cuesheets', 'websites'].includes(item.vault_key) ? item.vault_key : 'banners';
@@ -952,7 +1280,6 @@
         });
         appState.stockVaults = vaults;
 
-        /* 12. loyalty_members & loyalty_rewards */
         appState.loyaltyMembers = (membersRes.data || []).map((m) => ({
           id: m.id,
           name: m.name,
@@ -970,7 +1297,6 @@
           sortOrder: rw.sort_order || 0
         }));
 
-        /* 13. contacts */
         appState.contacts = (contactsRes.data || []).map((c) => ({
           id: c.id,
           type: c.contact_type,
@@ -980,7 +1306,6 @@
           sortOrder: c.sort_order || 0
         }));
 
-        /* 14. หากล็อกอินเป็นแอดมินจริงอยู่ ให้ดึงข้อมูลเฉพาะแอดมิน (game_orders และ loyalty_pending_requests) */
         if (uiState.isAdminAuthenticated) {
           await loadAdminOnlyDataFromSupabase();
         } else {
@@ -991,9 +1316,8 @@
         appState.isLoading = false;
         appState.loadError = '';
       } catch (err) {
-        console.error('Supabase load error:', err);
         appState.isLoading = false;
-        appState.loadError = err && err.message ? err.message : 'ไม่สามารถเชื่อมต่อฐานข้อมูล Supabase ได้';
+        appState.loadError = formatSafeErrorMessage(err, 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้ในขณะนี้ กรุณาลองใหม่อีกครั้งค่ะ');
       }
 
       renderHeader();
@@ -1012,13 +1336,14 @@
         return;
       }
 
-      const [ordersRes, reqsRes] = await Promise.all([
+      const [ordersRes, reqsRes, clipFilesRes] = await Promise.all([
         supabaseClient.from('game_orders').select('*').order('created_at', { ascending: false }),
         supabaseClient
           .from('loyalty_pending_requests')
           .select('*')
           .eq('status', 'pending')
-          .order('created_at', { ascending: false })
+          .order('created_at', { ascending: false }),
+        supabaseClient.from('ready_clip_files').select('clip_id, file_path')
       ]);
 
       if (!ordersRes.error && Array.isArray(ordersRes.data)) {
@@ -1031,7 +1356,7 @@
           playerId: o.player_id,
           note: o.note || '',
           transferName: o.transfer_name || '',
-          slipImageUrl: o.slip_image_url || '',
+          slipFilePath: o.slip_image_url || '',
           isCompleted: Boolean(o.is_completed),
           createdAt: o.created_at
             ? new Date(o.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
@@ -1044,12 +1369,22 @@
           id: r.id,
           name: r.member_name,
           serviceInfo: r.service_info || '',
-          slipImageUrl: r.slip_image_url || '',
+          slipFilePath: r.slip_image_url || '',
           status: r.status,
           createdAt: r.created_at
             ? new Date(r.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
             : ''
         }));
+      }
+
+      if (!clipFilesRes.error && Array.isArray(clipFilesRes.data)) {
+        const pathMap = {};
+        clipFilesRes.data.forEach((f) => {
+          pathMap[f.clip_id] = f.file_path || '';
+        });
+        appState.clips.forEach((c) => {
+          c.downloadPath = pathMap[c.id] || '';
+        });
       }
     }
 
@@ -1057,12 +1392,12 @@
       await verifyCurrentAdminSession();
       await loadPublicDataFromSupabase();
       if (showFeedback) {
-        showToast('รีเฟรชข้อมูลล่าสุดจาก Supabase เรียบร้อยแล้ว ✨', 'success');
+        showToast('รีเฟรชข้อมูลล่าสุดเรียบร้อยแล้ว ✨', 'success');
       }
     }
 
     /* =========================================================================
-       3. ระบบเพลงพื้นหลัง (เริ่มเล่นทันทีที่เข้าชมเว็บไซต์ + รองรับลิงก์ไฟล์เสียง)
+       3. ระบบเพลงพื้นหลัง
        ========================================================================= */
     let synthInterval = null;
     let audioCtx = null;
@@ -1233,7 +1568,7 @@
     }
 
     /* =========================================================================
-       5. ระบบอัปโหลด ครอบตัด ปรับขนาด และบีบอัดรูปภาพ + Lightbox / IG Story Viewer
+       5. ระบบอัปโหลด ครอบตัด ปรับขนาด บีบอัดรูปภาพ + Lightbox / IG Story Viewer
        ========================================================================= */
     let cropContextState = {
       sourceImage: null,
@@ -1242,9 +1577,10 @@
       onSaveCallback: null
     };
 
-    function openImageCropper(file, targetWidth, targetHeight, onSaveCallback) {
-      if (!file || !file.type.startsWith('image/')) {
-        showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น', 'error');
+    async function openImageCropper(file, targetWidth, targetHeight, onSaveCallback) {
+      const check = await validateUploadFile(file, ALLOWED_IMAGE_MIMES, MAX_ADMIN_IMAGE_BYTES);
+      if (!check.ok) {
+        showToast(check.message, 'error');
         return;
       }
       const reader = new FileReader();
@@ -1294,14 +1630,16 @@
       ctx.drawImage(sourceImage, dx, dy, drawW, drawH);
     }
 
-    async function confirmCroppedImage() {
-      const canvas = document.getElementById('cropPreviewCanvas');
-      const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
-      const cb = cropContextState.onSaveCallback;
-      closeCropModal();
-      if (typeof cb === 'function') {
-        await cb(compressedDataUrl);
-      }
+    async function confirmCroppedImage(btnEl) {
+      await runWithActionLock('confirm_crop_upload', btnEl, async () => {
+        const canvas = document.getElementById('cropPreviewCanvas');
+        const blob = await canvasToBlobAsync(canvas, 'image/jpeg', 0.8);
+        const cb = cropContextState.onSaveCallback;
+        closeCropModal();
+        if (typeof cb === 'function') {
+          await cb(blob);
+        }
+      });
     }
 
     function closeCropModal() {
@@ -1309,15 +1647,16 @@
       cropContextState.sourceImage = null;
     }
 
-    function compressCustomerImage(file, maxWidth, callback) {
-      if (!file || !file.type.startsWith('image/')) {
-        showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น', 'error');
+    async function compressCustomerImageToBlob(file, maxWidth, callback) {
+      const check = await validateUploadFile(file, ALLOWED_CUSTOMER_IMAGE_MIMES, MAX_CUSTOMER_IMAGE_BYTES);
+      if (!check.ok) {
+        showToast(check.message, 'error');
         return;
       }
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           const ratio = Math.min(1, maxWidth / img.width);
           const canvas = document.createElement('canvas');
           canvas.width = Math.round(img.width * ratio);
@@ -1326,14 +1665,15 @@
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          callback(canvas.toDataURL('image/jpeg', 0.75));
+          const previewUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const blob = await canvasToBlobAsync(canvas, 'image/jpeg', 0.78);
+          callback({ previewUrl, blob });
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    /* สถานะแกลเลอรีเต็มจอ / IG Story Highlight Viewer */
     let lightboxGalleryState = {
       images: [],
       index: 0,
@@ -1367,10 +1707,16 @@
       openLightbox(clip.previewUrl, null, 0, clip.title || 'ตัวอย่างคลิป');
     }
 
-    function openLoyaltySlipLightbox(reqIdx) {
+    async function openLoyaltySlipLightbox(reqIdx) {
       const req = (appState.loyaltyPendingRequests || [])[reqIdx];
-      if (!req || !req.slipImageUrl) return;
-      openLightbox(req.slipImageUrl, null, 0, `สลิปโอนเงินของคุณ ${req.name}`);
+      if (!req || !req.slipFilePath) return;
+      try {
+        showToast('กำลังเปิดสลิปจากพื้นที่ส่วนตัว...', 'info');
+        const signedUrl = await resolvePrivateStorageSignedUrl(req.slipFilePath, 300);
+        openLightbox(signedUrl, null, 0, `สลิปโอนเงินของคุณ ${req.name}`);
+      } catch (err) {
+        showToast(formatSafeErrorMessage(err, 'ไม่สามารถเปิดสลิปได้ในขณะนี้ค่ะ'), 'error');
+      }
     }
 
     function openHighlightStory(highlightId) {
@@ -1429,7 +1775,7 @@
               class="${isStoryMode ? 'w-10 h-14' : 'w-14 h-10'} rounded-2xl overflow-hidden border-2 shrink-0 transition ${
                 i === index ? 'border-sky-500 scale-105 shadow' : 'border-[#d4f2ff] opacity-70 hover:opacity-100'
               }">
-              <img src="${imgUrl}" class="w-full h-full object-cover" />
+              <img src="${sanitizeMediaSrc(imgUrl, DEFAULT_FALLBACK_IMAGES.highlight)}" class="w-full h-full object-cover" />
             </button>
           `
           )
@@ -1467,13 +1813,16 @@
       const { shop, tabs } = appState;
       const coverEl = document.getElementById('shopCoverImg');
       const logoImg = document.getElementById('shopLogoImg');
+      const preloaderLogoImg = document.getElementById('preloaderLogoImg');
       const logoCircle = document.getElementById('shopLogoCircle');
       const logoWrapper = document.getElementById('shopLogoWrapper');
 
       coverEl.src = shop.coverUrl || DEFAULT_FALLBACK_IMAGES.cover;
       coverEl.parentElement.style.height = `${shop.coverHeight || 230}px`;
 
-      logoImg.src = shop.logoUrl || DEFAULT_FALLBACK_IMAGES.logo;
+      const resolvedLogo = shop.logoUrl || DEFAULT_FALLBACK_IMAGES.logo;
+      logoImg.src = resolvedLogo;
+      if (preloaderLogoImg) preloaderLogoImg.src = resolvedLogo;
       const size = Number(shop.logoSize) || 124;
       logoCircle.style.width = `${size}px`;
       logoCircle.style.height = `${size}px`;
@@ -1601,7 +1950,7 @@
       }
     }
 
-    /* --- กล่องคลังปล่อยเอฟ (ใช้ร่วมกันในแท็บ งานป้าย, คิวชีต และ เว็บไซต์) --- */
+    /* --- กล่องคลังปล่อยเอฟ --- */
     function renderStockVaultSection(vaultKey, categoryTitle) {
       const items = (appState.stockVaults && appState.stockVaults[vaultKey]) || [];
 
@@ -1609,14 +1958,15 @@
         .map((item) => {
           const isAvailable = item.status !== 'ออกแล้ว';
           const isVideo = item.mediaType === 'video';
+          const safeMedia = sanitizeMediaSrc(item.mediaUrl, DEFAULT_FALLBACK_IMAGES.stockVault);
           return `
             <div class="rounded-[2rem] bg-white border-2 ${isAvailable ? 'border-[#d4f2ff]' : 'border-slate-200 opacity-85'} p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between min-w-0">
               <div>
                 <div class="aspect-[16/10] rounded-[1.5rem] overflow-hidden bg-[#fafdff] border border-[#e1f5ff] relative mb-3">
                   ${
                     isVideo
-                      ? `<video src="${escapeHtml(item.mediaUrl)}" controls playsinline preload="metadata" class="w-full h-full object-cover bg-slate-900"></video>`
-                      : `<img src="${item.mediaUrl}" alt="${escapeHtml(item.title)}" onclick="openStockVaultLightbox('${escapeHtml(vaultKey)}', '${escapeHtml(item.id)}')" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" />`
+                      ? `<video src="${safeMedia}" controls playsinline preload="metadata" class="w-full h-full object-cover bg-slate-900"></video>`
+                      : `<img src="${safeMedia}" alt="${escapeHtml(item.title)}" onclick="openStockVaultLightbox('${escapeHtml(vaultKey)}', '${escapeHtml(item.id)}')" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" />`
                   }
                   <span class="absolute top-2.5 right-2.5 px-3 py-1 rounded-full text-[11px] font-bold shadow-sm ${
                     isAvailable
@@ -1676,7 +2026,7 @@
       const highlightsHtml = appState.highlights
         .map((item) => {
           const imgs = Array.isArray(item.images) && item.images.length ? item.images : [item.imageUrl];
-          const coverImg = item.imageUrl || imgs[0] || DEFAULT_FALLBACK_IMAGES.highlight;
+          const coverImg = sanitizeMediaSrc(item.imageUrl || imgs[0], DEFAULT_FALLBACK_IMAGES.highlight);
 
           return `
             <button type="button" onclick="openHighlightStory('${escapeHtml(item.id)}')"
@@ -1703,7 +2053,7 @@
           <button type="button" onclick="switchTab('${escapeHtml(srv.targetTabId)}')"
             class="text-left rounded-[2rem] bg-white border-2 border-[#e1f5ff] hover:border-[#B3E9FF] p-4 shadow-sm hover:shadow-md transition group flex flex-col min-w-0">
             <div class="w-full aspect-[16/10] rounded-[1.6rem] overflow-hidden bg-white border border-[#eef9ff] mb-3">
-              <img src="${srv.imageUrl}" alt="${escapeHtml(srv.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <img src="${sanitizeMediaSrc(srv.imageUrl, DEFAULT_FALLBACK_IMAGES.service)}" alt="${escapeHtml(srv.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
             </div>
             <div class="flex items-center justify-between gap-2 w-full">
               <h3 class="font-bold text-sky-950 text-sm sm:text-base group-hover:text-sky-700 break-words min-w-0">${escapeHtml(srv.title)}</h3>
@@ -1758,6 +2108,7 @@
       const listHtml = appState.reviews
         .map((rev) => {
           const displayName = (rev.reviewerName || '').trim() || 'ลูกค้าผู้น่ารัก💖✨';
+          const safeRevImg = rev.imageUrl ? sanitizeMediaSrc(rev.imageUrl, '') : '';
           return `
             <article class="rounded-[2rem] bg-white border border-[#d4f2ff] p-4 sm:p-5 shadow-sm flex flex-col gap-3 break-inside-avoid">
               <div class="flex items-center justify-between gap-2">
@@ -1785,9 +2136,9 @@
                   : ''
               }
               ${
-                rev.imageUrl
+                safeRevImg
                   ? `<div class="rounded-[1.6rem] overflow-hidden bg-white border border-[#e1f5ff] flex justify-center cursor-pointer" onclick="openReviewImageLightbox('${escapeHtml(rev.id)}')">
-                      <img src="${rev.imageUrl}" alt="ภาพรีวิว" class="w-full h-auto max-h-[420px] object-contain" />
+                      <img src="${safeRevImg}" alt="ภาพรีวิว" class="w-full h-auto max-h-[420px] object-contain" />
                     </div>`
                   : ''
               }
@@ -1798,7 +2149,6 @@
 
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <!-- ฟอร์มเขียนรีวิว -->
           <div class="lg:col-span-5 glass-card rounded-[2.4rem] p-5 sm:p-6">
             <h2 class="text-lg font-bold text-sky-950 flex items-center gap-2">
               <i class="fa-solid fa-heart text-sky-500"></i> เขียนรีวิวให้ร้านของเรา
@@ -1852,17 +2202,18 @@
             </div>
 
             <div class="mt-3">
-              <label class="text-xs font-semibold text-sky-900 block mb-1">แนบรูปภาพประกอบ (ไม่บังคับ)</label>
+              <label class="text-xs font-semibold text-sky-900 block mb-1">แนบรูปภาพประกอบ (JPG, PNG, WEBP สูงสุด 5MB)</label>
               <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full border-2 border-dashed border-[#B3E9FF] bg-white hover:bg-[#f5fcff] text-sky-800 text-xs font-semibold cursor-pointer transition">
                 <i class="fa-solid fa-image"></i>
-                <span>เลือกรูปภาพจากเครื่อง</span>
-                <input type="file" accept="image/*" class="hidden" onchange="handleReviewImageUpload(event)" />
+                <span>${uiState.reviewImagePreview ? 'เปลี่ยนรูปภาพจากเครื่อง' : 'เลือกรูปภาพจากเครื่อง'}</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleReviewImageUpload(event)" />
               </label>
               ${
-                uiState.reviewImageData
-                  ? `<div class="mt-2 relative rounded-[1.6rem] overflow-hidden border border-[#B3E9FF] bg-white p-1">
-                      <img src="${uiState.reviewImageData}" alt="ตัวอย่างรูป" class="w-full h-auto max-h-48 object-contain rounded-[1.3rem]" />
-                      <button type="button" onclick="clearReviewImage()" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center shadow">
+                uiState.reviewImagePreview
+                  ? `<div class="mt-2 relative rounded-[1.6rem] overflow-hidden border border-[#B3E9FF] bg-white p-1.5">
+                      <img src="${sanitizeMediaSrc(uiState.reviewImagePreview, '')}" alt="ตัวอย่างรูป" class="w-full h-auto max-h-48 object-contain rounded-[1.3rem]" />
+                      <div class="text-[11px] text-sky-700 font-semibold text-center mt-1">พร้อมอัปโหลดขึ้น Supabase Storage เมื่อกดส่งรีวิว</div>
+                      <button type="button" onclick="clearReviewImage()" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center shadow">
                         <i class="fa-solid fa-xmark"></i>
                       </button>
                     </div>`
@@ -1876,7 +2227,6 @@
             </button>
           </div>
 
-          <!-- รายการรีวิวทั้งหมด -->
           <div class="lg:col-span-7 space-y-4">
             <div class="glass-card rounded-[2rem] p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
               <div class="font-bold text-sky-950 text-sm sm:text-base">รีวิวจากลูกค้าทั้งหมด (${appState.reviews.length})</div>
@@ -1913,13 +2263,15 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      compressCustomerImage(file, 900, (dataUrl) => {
-        uiState.reviewImageData = dataUrl;
+      compressCustomerImageToBlob(file, 960, ({ previewUrl, blob }) => {
+        uiState.reviewImagePreview = previewUrl;
+        uiState.reviewImageBlob = blob;
         renderActiveTab();
       });
     }
     function clearReviewImage() {
-      uiState.reviewImageData = '';
+      uiState.reviewImagePreview = '';
+      uiState.reviewImageBlob = null;
       renderActiveTab();
     }
     async function submitCustomerReview(btnEl) {
@@ -1932,13 +2284,23 @@
           : uiState.reviewName.trim() || 'ลูกค้าผู้น่ารัก💖✨';
         const displayTime = `${dateStr} • ${timeStr}`;
 
+        let uploadedImageUrl = '';
+        if (uiState.reviewImageBlob) {
+          try {
+            uploadedImageUrl = await uploadBlobToPublicStorage(uiState.reviewImageBlob, 'reviews', false);
+          } catch (uploadErr) {
+            showToast(formatSafeErrorMessage(uploadErr, 'อัปโหลดรูปภาพรีวิวไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
+            return;
+          }
+        }
+
         const { data, error } = await supabaseClient
           .from('reviews')
           .insert({
             reviewer_name: finalName,
             vote: uiState.reviewVote,
             review_text: uiState.reviewText.trim(),
-            image_url: uiState.reviewImageData || '',
+            image_url: uploadedImageUrl,
             display_time: displayTime,
             sort_order: 0
           })
@@ -1946,7 +2308,7 @@
           .single();
 
         if (error) {
-          showToast('เกิดข้อผิดพลาดในการส่งรีวิว: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เกิดข้อผิดพลาดในการส่งรีวิว กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
 
@@ -1962,7 +2324,8 @@
         uiState.reviewName = '';
         uiState.reviewAnonymous = false;
         uiState.reviewText = '';
-        uiState.reviewImageData = '';
+        uiState.reviewImagePreview = '';
+        uiState.reviewImageBlob = null;
         renderActiveTab();
         showToast('ขอบคุณสำหรับรีวิวน่ารัก ๆ นะคะ 🩵', 'success');
       });
@@ -1971,13 +2334,15 @@
     /* กล่องช่องทางการโอนเงิน */
     function renderPaymentChannelsBox() {
       const accounts = appState.shop.paymentAccounts || [];
-      const bannerImg = appState.shop.paymentBannerUrl || appState.shop.qrCodeUrl || DEFAULT_FALLBACK_IMAGES.paymentBanner;
+      const bannerImg = sanitizeMediaSrc(
+        appState.shop.paymentBannerUrl || appState.shop.qrCodeUrl,
+        DEFAULT_FALLBACK_IMAGES.paymentBanner
+      );
       const remarkText = appState.shop.slipRemarkText || '';
       const remarkWarning = appState.shop.slipRemarkWarning || '';
 
       return `
         <div class="space-y-3">
-          <!-- รูปป้ายบัญชีขนาด 1:1 -->
           <div class="bg-[#fafdff] rounded-[1.8rem] p-3 border border-[#e1f5ff] flex flex-col items-center">
             <div class="w-44 h-44 sm:w-48 sm:h-48 aspect-square rounded-[1.5rem] overflow-hidden border-2 border-[#B3E9FF] bg-white shadow-sm cursor-pointer"
               onclick="openPaymentBannerLightbox()">
@@ -1986,7 +2351,6 @@
             <span class="text-[11px] text-slate-500 mt-1.5">แตะที่ป้ายบัญชีเพื่อขยายรูปขนาดเต็ม</span>
           </div>
 
-          <!-- รายการเลขบัญชีแบบบรรทัดเดียว -->
           <div class="bg-[#fafdff] rounded-[1.8rem] p-3 border border-[#e1f5ff] space-y-2">
             <div class="text-[11px] font-bold text-sky-900 px-1">เลขบัญชีสำหรับโอนเงิน:</div>
             ${
@@ -2011,7 +2375,6 @@
             }
           </div>
 
-          <!-- ช่องกำกับสลิป + ปุ่มคัดลอก + ข้อความกำชับด้านล่าง -->
           <div class="bg-white rounded-[1.8rem] p-3.5 border-2 border-[#B3E9FF] space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold text-sky-900">ข้อความกำกับสลิป:</span>
@@ -2030,7 +2393,6 @@
             }
           </div>
 
-          <!-- แจ้งเตือนให้เข้าหน้าสะสมแต้มเพื่อสร้างชื่อก่อนกดส่งสลิป -->
           <div class="rounded-[1.6rem] bg-[#f0faff] border border-[#B3E9FF] p-3 flex flex-wrap items-center justify-between gap-2">
             <div class="text-[11px] text-sky-950 leading-relaxed">
               <i class="fa-solid fa-gift text-sky-600 mr-1"></i>
@@ -2061,7 +2423,7 @@
     }
 
     /* =========================================================================
-       ระบบสะสมแต้ม (เชื่อมต่อ Supabase: loyalty_members, loyalty_rewards, loyalty_pending_requests)
+       ระบบสะสมแต้ม
        ========================================================================= */
     function isDuplicateLoyaltyName(rawName, excludeMemberId = null) {
       const normalized = (rawName || '').trim().toLowerCase();
@@ -2077,13 +2439,12 @@
         return { ok: false, message: 'กรุณากรอกชื่อสำหรับสะสมแต้มก่อนค่ะ' };
       }
 
-      /* ตรวจชื่อซ้ำในฐานข้อมูล Supabase จริง */
       const { data: existingRows, error: checkErr } = await supabaseClient
         .from('loyalty_members')
         .select('id, name');
 
       if (checkErr) {
-        return { ok: false, message: 'เกิดข้อผิดพลาดในการตรวจสอบชื่อ: ' + checkErr.message };
+        return { ok: false, message: formatSafeErrorMessage(checkErr, 'เกิดข้อผิดพลาดในการตรวจสอบชื่อค่ะ') };
       }
 
       const duplicate = (existingRows || []).some(
@@ -2103,13 +2464,7 @@
         .single();
 
       if (insertErr) {
-        if (insertErr.code === '23505') {
-          return {
-            ok: false,
-            message: `ไม่สามารถใช้ชื่อ "${cleanName}" ได้ เนื่องจากมีผู้ใช้งานชื่อนี้แล้ว กรุณาตั้งชื่อใหม่ที่ไม่ซ้ำกันค่ะ`
-          };
-        }
-        return { ok: false, message: 'เกิดข้อผิดพลาดในการสร้างชื่อ: ' + insertErr.message };
+        return { ok: false, message: formatSafeErrorMessage(insertErr, 'ไม่สามารถสร้างชื่อสะสมแต้มได้ในขณะนี้ค่ะ') };
       }
 
       appState.loyaltyMembers.unshift({
@@ -2126,8 +2481,7 @@
       return { ok: true };
     }
 
-    /* ตรวจสอบและส่งชื่อสะสมแต้มพร้อมสลิปไปยัง Supabase (loyalty_pending_requests) */
-    async function submitSlipWithLoyaltyName(rawName, serviceLabel, slipImageUrl = '') {
+    async function submitSlipWithLoyaltyName(rawName, serviceLabel, privateSlipPath = '') {
       const cleanName = (rawName || '').trim();
       if (!cleanName) return { ok: true, skipped: true };
 
@@ -2143,7 +2497,7 @@
         .select('id, name');
 
       if (findErr) {
-        return { ok: false, message: 'เกิดข้อผิดพลาดในการตรวจสอบชื่อสะสมแต้ม: ' + findErr.message };
+        return { ok: false, message: formatSafeErrorMessage(findErr, 'เกิดข้อผิดพลาดในการตรวจสอบชื่อสะสมแต้มค่ะ') };
       }
 
       const matchedMember = (membersData || []).find(
@@ -2162,7 +2516,7 @@
         .insert({
           member_name: matchedMember.name,
           service_info: serviceLabel || 'ส่งสลิปโอนเงินเพื่อคำนวณแต้ม',
-          slip_image_url: slipImageUrl || '',
+          slip_image_url: privateSlipPath || '',
           status: 'pending',
           awarded_points: 0
         })
@@ -2170,7 +2524,7 @@
         .single();
 
       if (reqErr) {
-        return { ok: false, message: 'เกิดข้อผิดพลาดในการส่งคำขอสะสมแต้ม: ' + reqErr.message };
+        return { ok: false, message: formatSafeErrorMessage(reqErr, 'ไม่สามารถส่งคำขอสะสมแต้มได้ในขณะนี้ค่ะ') };
       }
 
       if (uiState.isAdminAuthenticated && insertedReq) {
@@ -2178,7 +2532,7 @@
           id: insertedReq.id,
           name: insertedReq.member_name,
           serviceInfo: insertedReq.service_info || '',
-          slipImageUrl: insertedReq.slip_image_url || '',
+          slipFilePath: insertedReq.slip_image_url || '',
           status: insertedReq.status,
           createdAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
         });
@@ -2210,7 +2564,7 @@
           .select('id, name, points, updated_at');
 
         if (error) {
-          showToast('เกิดข้อผิดพลาดในการดึงข้อมูลแต้ม: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เกิดข้อผิดพลาดในการดึงข้อมูลแต้มค่ะ'), 'error');
           return;
         }
 
@@ -2458,7 +2812,6 @@
       }
 
       await runWithActionLock(`redeem_${rewardId}`, btnEl, async () => {
-        /* ส่งคำขอแลกรางวัลให้แอดมินตรวจสอบและหักแต้ม (หรืออัปเดตตรงหากเป็นแอดมิน) */
         if (uiState.isAdminAuthenticated) {
           const newPoints = Number(member.points || 0) - cost;
           const { error } = await supabaseClient
@@ -2466,7 +2819,7 @@
             .update({ points: newPoints })
             .eq('id', member.id);
           if (error) {
-            showToast('เกิดข้อผิดพลาดในการแลกรางวัล: ' + error.message, 'error');
+            showToast(formatSafeErrorMessage(error, 'ไม่สามารถแลกรางวัลได้ในขณะนี้ค่ะ'), 'error');
             return;
           }
           member.points = newPoints;
@@ -2487,7 +2840,7 @@
           });
 
         if (reqErr) {
-          showToast('เกิดข้อผิดพลาดในการส่งคำขอแลกรางวัล: ' + reqErr.message, 'error');
+          showToast(formatSafeErrorMessage(reqErr, 'ไม่สามารถส่งคำขอแลกรางวัลได้ในขณะนี้ค่ะ'), 'error');
           return;
         }
 
@@ -2580,7 +2933,7 @@
             <button type="button" onclick="selectGameForTopup('${escapeHtml(g.id)}')"
               class="text-left rounded-[2rem] bg-white border-2 border-[#e1f5ff] hover:border-[#B3E9FF] p-4 shadow-sm hover:shadow-md transition group min-w-0">
               <div class="relative aspect-[16/10] rounded-[1.6rem] overflow-hidden bg-white border border-[#eef9ff] mb-3">
-                <img src="${g.imageUrl}" alt="${escapeHtml(g.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                <img src="${sanitizeMediaSrc(g.imageUrl, DEFAULT_FALLBACK_IMAGES.game)}" alt="${escapeHtml(g.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                 ${
                   g.badge
                     ? `<span class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-white text-sky-950 border border-[#B3E9FF] text-[11px] font-bold shadow-sm">${escapeHtml(g.badge)}</span>`
@@ -2649,7 +3002,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-7 space-y-4">
               <div class="flex items-center gap-4 bg-white p-4 rounded-[2rem] border border-[#d4f2ff]">
-                <img src="${selectedGame.imageUrl}" alt="${escapeHtml(selectedGame.name)}" class="w-20 h-20 rounded-[1.4rem] object-cover border border-[#e1f5ff] shadow-sm shrink-0" />
+                <img src="${sanitizeMediaSrc(selectedGame.imageUrl, DEFAULT_FALLBACK_IMAGES.game)}" alt="${escapeHtml(selectedGame.name)}" class="w-20 h-20 rounded-[1.4rem] object-cover border border-[#e1f5ff] shadow-sm shrink-0" />
                 <div class="min-w-0">
                   <h2 class="text-lg font-bold text-sky-950 break-words">${escapeHtml(selectedGame.name)}</h2>
                   <p class="text-xs text-slate-600 mt-0.5 break-words">${escapeHtml(selectedGame.subtitle)}</p>
@@ -2689,21 +3042,20 @@
                   placeholder="กรอกชื่อสะสมแต้มที่สร้างไว้แล้ว (ใช้ชื่อเดิมในรอบใหม่ได้)" class="w-full px-4 py-2 rounded-full border border-[#B3E9FF] bg-white text-xs sm:text-sm focus:outline-none focus:border-sky-400" />
                 <label class="flex items-center justify-center gap-2 w-full py-2 px-4 rounded-full border-2 border-dashed border-[#B3E9FF] bg-white hover:bg-[#f5fcff] text-sky-800 text-xs font-semibold cursor-pointer">
                   <i class="fa-solid fa-file-invoice-dollar"></i>
-                  <span>${uiState.topupSlipImage ? 'เปลี่ยนรูปสลิปโอนเงิน' : 'แนบสลิปโอนเงิน (ถ้ามี)'}</span>
-                  <input type="file" accept="image/*" class="hidden" onchange="handleTopupSlipUpload(event)" />
+                  <span>${uiState.topupSlipPreview ? 'เปลี่ยนรูปสลิปโอนเงิน' : 'แนบสลิปโอนเงิน (JPG, PNG, WEBP สูงสุด 5MB)'}</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleTopupSlipUpload(event)" />
                 </label>
                 ${
-                  uiState.topupSlipImage
+                  uiState.topupSlipPreview
                     ? `<div class="relative inline-block">
-                        <img src="${uiState.topupSlipImage}" alt="สลิปโอนเงิน" class="h-24 rounded-2xl border border-[#B3E9FF] bg-white object-contain" />
-                        <button type="button" onclick="uiState.topupSlipImage=''; renderActiveTab()" class="w-6 h-6 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center absolute -top-1.5 -right-1.5 shadow">×</button>
+                        <img src="${sanitizeMediaSrc(uiState.topupSlipPreview, '')}" alt="สลิปโอนเงิน" class="h-24 rounded-2xl border border-[#B3E9FF] bg-white object-contain" />
+                        <button type="button" onclick="uiState.topupSlipPreview=''; uiState.topupSlipBlob=null; renderActiveTab()" class="w-6 h-6 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center absolute -top-1.5 -right-1.5 shadow">×</button>
                       </div>`
                     : ''
                 }
               </div>
             </div>
 
-            <!-- สรุปรายการและช่องทางโอนเงินทันที -->
             <div class="lg:col-span-5 rounded-[2.2rem] bg-white border-2 border-[#d4f2ff] p-5 space-y-4 shadow-sm">
               <h3 class="font-bold text-sky-950 text-base flex items-center gap-2">
                 <i class="fa-solid fa-receipt text-sky-500"></i> สรุปรายการและโอนเงิน
@@ -2744,8 +3096,9 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      compressCustomerImage(file, 700, (dataUrl) => {
-        uiState.topupSlipImage = dataUrl;
+      compressCustomerImageToBlob(file, 800, ({ previewUrl, blob }) => {
+        uiState.topupSlipPreview = previewUrl;
+        uiState.topupSlipBlob = blob;
         renderActiveTab();
       });
     }
@@ -2763,11 +3116,29 @@
 
       await runWithActionLock('submit_topup_order', btnEl, async () => {
         const transferName = uiState.topupTransferName.trim();
+        if (transferName && !isLoyaltyNameOwnedByCurrentUser(transferName)) {
+          showToast(
+            `ชื่อ "${transferName}" ไม่ใช่ชื่อสะสมแต้มที่คุณสร้างไว้ในหน้า "สะสมแต้ม" กรุณาสร้างชื่อของคุณก่อนกดส่งสลิปค่ะ`,
+            'error'
+          );
+          return;
+        }
+
+        let privateSlipPath = '';
+        if (uiState.topupSlipBlob) {
+          try {
+            privateSlipPath = await uploadBlobToPrivateStorage(uiState.topupSlipBlob, 'slips', false);
+          } catch (uploadErr) {
+            showToast(formatSafeErrorMessage(uploadErr, 'อัปโหลดสลิปโอนเงินไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
+            return;
+          }
+        }
+
         if (transferName) {
           const loyaltyRes = await submitSlipWithLoyaltyName(
             transferName,
             `เติมเกม ${game.name} (${pkg.name} • ${pkg.price}฿)`,
-            uiState.topupSlipImage
+            privateSlipPath
           );
           if (!loyaltyRes.ok) {
             showToast(loyaltyRes.message, 'error');
@@ -2788,14 +3159,14 @@
             player_id: uiState.topupPlayerId.trim(),
             note: uiState.topupNote.trim(),
             transfer_name: transferName,
-            slip_image_url: uiState.topupSlipImage || '',
+            slip_image_url: privateSlipPath,
             is_completed: false
           })
           .select()
           .single();
 
         if (orderErr) {
-          showToast('เกิดข้อผิดพลาดในการส่งรายการเติมเกม: ' + orderErr.message, 'error');
+          showToast(formatSafeErrorMessage(orderErr, 'เกิดข้อผิดพลาดในการส่งรายการเติมเกม กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
 
@@ -2809,7 +3180,7 @@
             playerId: insertedOrder.player_id,
             note: insertedOrder.note || '',
             transferName: insertedOrder.transfer_name || '',
-            slipImageUrl: insertedOrder.slip_image_url || '',
+            slipFilePath: insertedOrder.slip_image_url || '',
             isCompleted: false,
             createdAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
           });
@@ -2822,7 +3193,8 @@
 
         uiState.topupPlayerId = '';
         uiState.topupNote = '';
-        uiState.topupSlipImage = '';
+        uiState.topupSlipPreview = '';
+        uiState.topupSlipBlob = null;
         renderActiveTab();
         showToast(`ส่งรายการ ${orderCode} เรียบร้อยแล้ว! ขอบคุณที่ใช้บริการค่ะ 🩵`, 'success');
       });
@@ -2847,12 +3219,13 @@
         .map((clip) => {
           const isAvailable = clip.status !== 'ออกแล้ว';
           const inCart = uiState.clipCart.includes(clip.id);
-          const unlocked = uiState.clipUnlockedIds.includes(clip.id);
+          const unlocked = Boolean(uiState.clipUnlockedOrders && uiState.clipUnlockedOrders[clip.id]);
+          const safePreview = sanitizeMediaSrc(clip.previewUrl, DEFAULT_FALLBACK_IMAGES.clip);
           return `
             <div class="rounded-[2rem] bg-white border-2 ${isAvailable || unlocked ? 'border-[#d4f2ff]' : 'border-slate-200 opacity-85'} p-4 shadow-sm flex flex-col justify-between min-w-0">
               <div>
                 <div class="aspect-[16/10] rounded-[1.6rem] overflow-hidden bg-white border border-[#eef9ff] mb-3 relative cursor-pointer" onclick="openClipPreviewLightbox('${escapeHtml(clip.id)}')">
-                  <img src="${clip.previewUrl}" alt="${escapeHtml(clip.title)}" class="w-full h-full object-cover" />
+                  <img src="${safePreview}" alt="${escapeHtml(clip.title)}" class="w-full h-full object-cover" />
                   <span class="absolute top-2.5 right-2.5 px-3 py-1 rounded-full text-[11px] font-bold shadow-sm ${
                     isAvailable
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -2873,7 +3246,7 @@
               <div class="mt-4 pt-3 border-t border-[#eef9ff] flex flex-col gap-2">
                 ${
                   unlocked
-                    ? `<button type="button" onclick="downloadPurchasedClip('${escapeHtml(clip.id)}')"
+                    ? `<button type="button" onclick="downloadPurchasedClip('${escapeHtml(clip.id)}', this)"
                         class="w-full py-2.5 rounded-full bg-emerald-500 text-white text-xs font-bold text-center shadow hover:bg-emerald-600 transition">
                         <i class="fa-solid fa-download mr-1"></i> ดาวน์โหลดคลิปที่ชำระเงินแล้ว
                       </button>`
@@ -2942,7 +3315,7 @@
                           ? `<a href="${escapeHtml(activeContactHref || '#')}" ${activeContactHref ? 'target="_blank" rel="noopener noreferrer"' : ''}
                               onclick="return openSafeExternalLink(this.getAttribute('href'), event)"
                               class="min-w-0 max-w-[270px] flex-1 sm:flex-initial sm:min-w-[260px] px-4 sm:px-5 py-3 rounded-full bg-white border-2 border-[#B3E9FF] shadow-sm hover:border-sky-400 transition flex items-center gap-3 text-left">
-                              <img src="${activeContact.iconUrl}" alt="${escapeHtml(activeContact.name)}" class="w-11 h-11 rounded-full object-cover border border-[#e1f5ff] shrink-0" />
+                              <img src="${sanitizeMediaSrc(activeContact.iconUrl, DEFAULT_FALLBACK_IMAGES.contact)}" alt="${escapeHtml(activeContact.name)}" class="w-11 h-11 rounded-full object-cover border border-[#e1f5ff] shrink-0" />
                               <div class="min-w-0">
                                 <div class="text-[11px] font-semibold text-sky-700 truncate">${escapeHtml(activeContact.type)}</div>
                                 <div class="font-bold text-sm text-sky-950 truncate">${escapeHtml(activeContact.name)}</div>
@@ -3020,12 +3393,12 @@
                       </div>
                       <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full border-2 border-dashed border-[#B3E9FF] bg-white text-sky-800 text-xs font-semibold cursor-pointer">
                         <i class="fa-solid fa-file-invoice-dollar"></i>
-                        <span>${uiState.clipSlipImage ? 'เปลี่ยนรูปสลิปโอนเงิน' : 'แนบสลิปเพื่อตรวจสอบอัตโนมัติ'}</span>
-                        <input type="file" accept="image/*" class="hidden" onchange="handleClipSlipUpload(event)" />
+                        <span>${uiState.clipSlipPreview ? 'เปลี่ยนรูปสลิปโอนเงิน' : 'แนบสลิปเพื่อตรวจสอบอัตโนมัติ (สูงสุด 5MB)'}</span>
+                        <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleClipSlipUpload(event)" />
                       </label>
                       ${
-                        uiState.clipSlipImage
-                          ? `<img src="${uiState.clipSlipImage}" alt="สลิปโอนเงิน" class="w-full h-32 object-contain rounded-[1.5rem] border border-[#B3E9FF] bg-white" />
+                        uiState.clipSlipPreview
+                          ? `<img src="${sanitizeMediaSrc(uiState.clipSlipPreview, '')}" alt="สลิปโอนเงิน" class="w-full h-32 object-contain rounded-[1.5rem] border border-[#B3E9FF] bg-white" />
                              <button type="button" onclick="verifyClipPaymentAndDeliver(this)"
                               class="w-full py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow">
                               <i class="fa-solid fa-shield-check mr-1"></i> ยืนยันสลิปและรับคลิปทันที
@@ -3058,30 +3431,39 @@
       renderActiveTab();
     }
 
-    function downloadPurchasedClip(clipId) {
-      if (!uiState.clipUnlockedIds.includes(clipId)) {
+    async function downloadPurchasedClip(clipId, btnEl) {
+      const orderCode = uiState.clipUnlockedOrders && uiState.clipUnlockedOrders[clipId];
+      if (!orderCode) {
         showToast('เฉพาะลูกค้าที่โอนเงินและยืนยันสลิปสำหรับคลิปนี้แล้วเท่านั้นจึงจะดาวน์โหลดได้ค่ะ', 'error');
         return;
       }
       const clip = appState.clips.find((c) => c.id === clipId);
       if (!clip) return;
-      const url = (clip.downloadUrl || '').trim();
-      if (!url) {
-        showToast('ยังไม่ได้ตั้งค่าลิงก์ดาวน์โหลดสำหรับคลิปนี้ กรุณาติดต่อร้านค่ะ', 'error');
-        return;
-      }
-      if (url.startsWith('data:')) {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${(clip.title || 'clip').replace(/[^\w\u0E00-\u0E7F-]+/g, '_')}.mp4`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      } else {
-        const finalUrl = normalizeExternalUrl(url);
-        window.open(finalUrl, '_blank', 'noopener,noreferrer');
-      }
-      showToast(`เริ่มดาวน์โหลด "${clip.title}" แล้วค่ะ 🎬✨`, 'success');
+
+      await runWithActionLock(`dl_clip_${clipId}`, btnEl, async () => {
+        try {
+          const { data: storedPath, error: rpcErr } = await supabaseClient.rpc('get_purchased_clip_path', {
+            p_order_code: orderCode,
+            p_clip_id: clipId
+          });
+
+          if (rpcErr || !storedPath) {
+            showToast('ไม่พบไฟล์ดาวน์โหลดของคลิปนี้ กรุณาติดต่อร้านพร้อมรหัสคำสั่งซื้อค่ะ', 'error');
+            return;
+          }
+
+          let finalDownloadUrl = String(storedPath).trim();
+          if (!/^(https?:\/\/|data:)/i.test(finalDownloadUrl)) {
+            finalDownloadUrl = await resolvePrivateStorageSignedUrl(finalDownloadUrl, 300);
+          } else {
+            finalDownloadUrl = normalizeExternalUrl(finalDownloadUrl);
+          }
+          window.open(finalDownloadUrl, '_blank', 'noopener,noreferrer');
+          showToast(`เปิดลิงก์ดาวน์โหลด "${clip.title}" แล้วค่ะ 🎬✨`, 'success');
+        } catch (err) {
+          showToast(formatSafeErrorMessage(err, 'ไม่สามารถเปิดลิงก์ดาวน์โหลดได้ในขณะนี้ค่ะ'), 'error');
+        }
+      });
     }
     function openCustomClipBox() {
       uiState.showCustomClipModal = true;
@@ -3101,25 +3483,61 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      compressCustomerImage(file, 700, (dataUrl) => {
-        uiState.clipSlipImage = dataUrl;
+      compressCustomerImageToBlob(file, 800, ({ previewUrl, blob }) => {
+        uiState.clipSlipPreview = previewUrl;
+        uiState.clipSlipBlob = blob;
         renderActiveTab();
       });
     }
     async function verifyClipPaymentAndDeliver(btnEl) {
-      if (!uiState.clipSlipImage) {
+      if (!uiState.clipSlipBlob) {
         showToast('กรุณาแนบสลิปการโอนเงินก่อนค่ะ', 'error');
         return;
       }
 
       await runWithActionLock('verify_clip_payment', btnEl, async () => {
-        const boughtCount = uiState.clipCart.length;
+        const boughtIds = [...uiState.clipCart];
+        const totalPrice = boughtIds.reduce((sum, id) => {
+          const c = appState.clips.find((x) => x.id === id);
+          return sum + (c ? Number(c.price || 0) : 0);
+        }, 0);
         const transferName = uiState.clipTransferName.trim();
+        if (transferName && !isLoyaltyNameOwnedByCurrentUser(transferName)) {
+          showToast(
+            `ชื่อ "${transferName}" ไม่ใช่ชื่อสะสมแต้มที่คุณสร้างไว้ในหน้า "สะสมแต้ม" กรุณาสร้างชื่อของคุณก่อนกดส่งสลิปค่ะ`,
+            'error'
+          );
+          return;
+        }
+
+        let privateSlipPath = '';
+        try {
+          privateSlipPath = await uploadBlobToPrivateStorage(uiState.clipSlipBlob, 'slips', false);
+        } catch (uploadErr) {
+          showToast(formatSafeErrorMessage(uploadErr, 'อัปโหลดสลิปโอนเงินไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
+          return;
+        }
+
+        const orderCode = 'CLP-' + Date.now().toString(36).toUpperCase() + '-' + Math.floor(100 + Math.random() * 900);
+        const { error: clipOrderErr } = await supabaseClient.from('clip_orders').insert({
+          order_code: orderCode,
+          clip_ids: boughtIds,
+          total_price: totalPrice,
+          transfer_name: transferName,
+          slip_file_path: privateSlipPath,
+          is_verified: true
+        });
+
+        if (clipOrderErr) {
+          showToast(formatSafeErrorMessage(clipOrderErr, 'ไม่สามารถบันทึกคำสั่งซื้อคลิปได้ในขณะนี้ค่ะ'), 'error');
+          return;
+        }
+
         if (transferName) {
           const loyaltyRes = await submitSlipWithLoyaltyName(
             transferName,
-            `ซื้อคลิปสำเร็จ (${boughtCount} รายการ)`,
-            uiState.clipSlipImage
+            `ซื้อคลิปสำเร็จ (${boughtIds.length} รายการ)`,
+            privateSlipPath
           );
           if (!loyaltyRes.ok) {
             showToast(loyaltyRes.message, 'error');
@@ -3127,9 +3545,12 @@
           }
         }
 
-        uiState.clipUnlockedIds = Array.from(new Set([...uiState.clipUnlockedIds, ...uiState.clipCart]));
+        boughtIds.forEach((cid) => {
+          uiState.clipUnlockedOrders[cid] = orderCode;
+        });
         uiState.clipCart = [];
-        uiState.clipSlipImage = '';
+        uiState.clipSlipPreview = '';
+        uiState.clipSlipBlob = null;
         uiState.showClipCheckout = false;
         renderActiveTab();
         showToast(
@@ -3341,7 +3762,7 @@
                       (imgSrc, idx) => `
                       <div onclick="openBannerSampleGallery('${escapeHtml(item.id)}', ${idx})"
                         class="aspect-[16/11] rounded-[1.3rem] overflow-hidden bg-white border border-[#e1f5ff] relative cursor-pointer group">
-                        <img src="${imgSrc}" alt="${escapeHtml(item.title)} ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                        <img src="${sanitizeMediaSrc(imgSrc, DEFAULT_FALLBACK_IMAGES.bannerSample)}" alt="${escapeHtml(item.title)} ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                         ${
                           idx === 3 && imgs.length > 4
                             ? `<div class="absolute inset-0 bg-sky-950/55 text-white font-bold text-sm flex items-center justify-center">+${imgs.length - 4} รูป</div>`
@@ -3381,7 +3802,7 @@
               onclick="return openSafeExternalLink(this.getAttribute('href'), event)"
               class="rounded-[2rem] bg-white border-2 border-[#e1f5ff] hover:border-[#B3E9FF] overflow-hidden shadow-sm hover:shadow-md transition block group min-w-0">
               <div class="aspect-[16/9] bg-white overflow-hidden relative">
-                <img src="${g.coverUrl}" alt="${escapeHtml(g.title)}" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                <img src="${sanitizeMediaSrc(g.coverUrl, DEFAULT_FALLBACK_IMAGES.sampleGroup)}" alt="${escapeHtml(g.title)}" class="w-full h-full object-cover group-hover:scale-105 transition" />
                 ${
                   g.subtype
                     ? `<span class="absolute top-2.5 left-2.5 px-3 py-0.5 rounded-full bg-white text-sky-950 border border-[#B3E9FF] text-[11px] font-bold shadow-sm">${escapeHtml(g.subtype)}</span>`
@@ -3546,13 +3967,13 @@
                 <label class="px-4 py-2 rounded-full border border-dashed border-[#B3E9FF] bg-white hover:bg-[#f5fcff] text-sky-800 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
                   <i class="fa-solid fa-paperclip"></i>
                   <span>${uiState.bannerBriefImage ? 'เปลี่ยนภาพตัวอย่าง' : 'เพิ่มภาพตัวอย่าง'}</span>
-                  <input type="file" accept="image/*" class="hidden" onchange="handleBriefImage(event, 'bannerBriefImage')" />
+                  <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleBriefImage(event, 'bannerBriefImage')" />
                 </label>
               </div>
               ${
                 uiState.bannerBriefImage
                   ? `<div class="flex items-center gap-2 bg-[#fafdff] p-2 rounded-[1.5rem] border border-[#e1f5ff]">
-                      <img src="${uiState.bannerBriefImage}" alt="ภาพบรีฟ" class="w-12 h-12 rounded-2xl object-cover" />
+                      <img src="${sanitizeMediaSrc(uiState.bannerBriefImage, '')}" alt="ภาพบรีฟ" class="w-12 h-12 rounded-2xl object-cover" />
                       <span class="text-[11px] text-sky-900 flex-1">แนบภาพตัวอย่างแล้ว</span>
                       <button type="button" onclick="uiState.bannerBriefImage=''; renderActiveTab()" class="text-rose-500 text-xs px-2">ลบ</button>
                     </div>`
@@ -3629,13 +4050,13 @@
                 <label class="px-4 py-2 rounded-full border border-dashed border-[#B3E9FF] bg-white hover:bg-[#f5fcff] text-sky-800 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
                   <i class="fa-solid fa-image"></i>
                   <span>${uiState.cuesheetBriefImage ? 'เปลี่ยนภาพตัวอย่าง' : 'เพิ่มภาพตัวอย่าง'}</span>
-                  <input type="file" accept="image/*" class="hidden" onchange="handleBriefImage(event, 'cuesheetBriefImage')" />
+                  <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleBriefImage(event, 'cuesheetBriefImage')" />
                 </label>
               </div>
               ${
                 uiState.cuesheetBriefImage
                   ? `<div class="flex items-center gap-2 bg-[#fafdff] p-2 rounded-[1.5rem] border border-[#e1f5ff]">
-                      <img src="${uiState.cuesheetBriefImage}" alt="ภาพบรีฟ" class="w-12 h-12 rounded-2xl object-cover" />
+                      <img src="${sanitizeMediaSrc(uiState.cuesheetBriefImage, '')}" alt="ภาพบรีฟ" class="w-12 h-12 rounded-2xl object-cover" />
                       <span class="text-[11px] text-sky-900 flex-1">แนบภาพตัวอย่างแล้ว</span>
                       <button type="button" onclick="uiState.cuesheetBriefImage=''; renderActiveTab()" class="text-rose-500 text-xs px-2">ลบ</button>
                     </div>`
@@ -3712,13 +4133,13 @@
                 <label class="px-4 py-2 rounded-full border border-dashed border-[#B3E9FF] bg-white hover:bg-[#f5fcff] text-sky-800 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
                   <i class="fa-solid fa-image"></i>
                   <span>${uiState.websiteBriefImage ? 'เปลี่ยนภาพตัวอย่าง' : 'เพิ่มภาพตัวอย่าง'}</span>
-                  <input type="file" accept="image/*" class="hidden" onchange="handleBriefImage(event, 'websiteBriefImage')" />
+                  <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleBriefImage(event, 'websiteBriefImage')" />
                 </label>
               </div>
               ${
                 uiState.websiteBriefImage
                   ? `<div class="flex items-center gap-2 bg-[#fafdff] p-2 rounded-[1.5rem] border border-[#e1f5ff]">
-                      <img src="${uiState.websiteBriefImage}" alt="ภาพบรีฟ" class="w-12 h-12 rounded-2xl object-cover" />
+                      <img src="${sanitizeMediaSrc(uiState.websiteBriefImage, '')}" alt="ภาพบรีฟ" class="w-12 h-12 rounded-2xl object-cover" />
                       <span class="text-[11px] text-sky-900 flex-1">แนบภาพตัวอย่างแล้ว</span>
                       <button type="button" onclick="uiState.websiteBriefImage=''; renderActiveTab()" class="text-rose-500 text-xs px-2">ลบ</button>
                     </div>`
@@ -3738,8 +4159,8 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      compressCustomerImage(file, 700, (dataUrl) => {
-        uiState[stateField] = dataUrl;
+      compressCustomerImageToBlob(file, 700, ({ previewUrl }) => {
+        uiState[stateField] = previewUrl;
         renderActiveTab();
       });
     }
@@ -3773,7 +4194,7 @@
                 <a href="${escapeHtml(href || '#')}" ${href ? 'target="_blank" rel="noopener noreferrer"' : ''}
                   onclick="return openSafeExternalLink(this.getAttribute('href'), event)"
                   class="p-2.5 px-3.5 rounded-full bg-white border border-[#d4f2ff] hover:bg-[#f5fcff] transition flex items-center gap-2.5 shadow-sm min-w-0">
-                  <img src="${c.iconUrl}" alt="${escapeHtml(c.name)}" class="w-9 h-9 rounded-full object-cover border border-[#e1f5ff] shrink-0" />
+                  <img src="${sanitizeMediaSrc(c.iconUrl, DEFAULT_FALLBACK_IMAGES.contact)}" alt="${escapeHtml(c.name)}" class="w-9 h-9 rounded-full object-cover border border-[#e1f5ff] shrink-0" />
                   <div class="min-w-0">
                     <div class="text-[10px] font-bold text-sky-700 truncate">${escapeHtml(c.type)}</div>
                     <div class="text-xs font-bold text-sky-950 truncate">${escapeHtml(c.name)}</div>
@@ -3807,7 +4228,7 @@
                         <a href="${escapeHtml(href || '#')}" ${href ? 'target="_blank" rel="noopener noreferrer"' : ''}
                           onclick="return openSafeExternalLink(this.getAttribute('href'), event)"
                           class="rounded-[2.2rem] bg-white border-2 border-[#e1f5ff] hover:border-[#B3E9FF] p-5 text-center shadow-sm hover:shadow-md transition flex flex-col items-center group min-w-0">
-                          <img src="${c.iconUrl}" alt="${escapeHtml(c.name)}" class="w-16 h-16 rounded-full object-cover border-2 border-[#d4f2ff] shadow-sm mb-3 group-hover:scale-105 transition" />
+                          <img src="${sanitizeMediaSrc(c.iconUrl, DEFAULT_FALLBACK_IMAGES.contact)}" alt="${escapeHtml(c.name)}" class="w-16 h-16 rounded-full object-cover border-2 border-[#d4f2ff] shadow-sm mb-3 group-hover:scale-105 transition" />
                           <span class="px-3.5 py-0.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-900 text-[11px] font-bold max-w-full truncate">${escapeHtml(c.type)}</span>
                           <h3 class="font-bold text-sky-950 text-base mt-2 break-words max-w-full">${escapeHtml(c.name)}</h3>
                           <span class="mt-3 text-xs font-semibold text-sky-700 group-hover:underline">คลิกเปิดลิงก์ <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></span>
@@ -3835,7 +4256,7 @@
           </div>
           ${
             tab.imageUrl
-              ? `<img src="${tab.imageUrl}" alt="${escapeHtml(tab.label)}" class="w-full max-h-72 object-cover rounded-[2rem] border border-[#d4f2ff]" />`
+              ? `<img src="${sanitizeMediaSrc(tab.imageUrl, '')}" alt="${escapeHtml(tab.label)}" class="w-full max-h-72 object-cover rounded-[2rem] border border-[#d4f2ff]" />`
               : ''
           }
           <div class="bg-[#fafdff] rounded-[1.8rem] p-4 text-sm text-sky-950 whitespace-pre-line leading-relaxed border border-[#e1f5ff] break-words">
@@ -3877,7 +4298,7 @@
     }
 
     /* =========================================================================
-       8. ระบบแอดมิน (ตรวจสอบ Session + เรียก public.is_admin() ก่อนเปิดหน้า)
+       8. ระบบแอดมิน (ตรวจสอบ Session + เรียก public.is_admin() ก่อนเปิดหน้าและอัปโหลด)
        ========================================================================= */
     async function handleCrownClick() {
       const isValidAdmin = await verifyCurrentAdminSession();
@@ -3913,7 +4334,7 @@
         });
 
         if (authErr || !authData || !authData.user) {
-          showToast('เข้าสู่ระบบไม่สำเร็จ: ' + (authErr ? authErr.message : 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'), 'error');
+          showToast(formatSafeErrorMessage(authErr, 'อีเมลหรือรหัสผ่านผู้ดูแลร้านไม่ถูกต้องค่ะ'), 'error');
           return;
         }
 
@@ -3922,7 +4343,7 @@
           await supabaseClient.auth.signOut();
           uiState.isAdminAuthenticated = false;
           uiState.adminUser = null;
-          showToast('บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลร้าน (is_admin = false) ไม่สามารถเข้าใช้งานได้ค่ะ', 'error');
+          showToast('บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลร้าน ไม่สามารถเข้าใช้งานได้ค่ะ', 'error');
           return;
         }
 
@@ -3941,6 +4362,9 @@
       uiState.adminUser = null;
       appState.gameOrders = [];
       appState.loyaltyPendingRequests = [];
+      appState.clips.forEach((c) => {
+        c.downloadPath = '';
+      });
       closeAdminPanel();
       showToast('ออกจากระบบแอดมินแล้ว', 'info');
     }
@@ -3961,16 +4385,19 @@
       document.getElementById('adminPanelModal').classList.add('hidden');
     }
 
-    /* ตัวช่วยอัปเดตฐานข้อมูล Supabase สำหรับแอดมิน */
     async function dbAdminUpdate(table, matchObj, patchObj, refreshAfter = false) {
-      if (!uiState.isAdminAuthenticated) return false;
+      const stillAdmin = await verifyCurrentAdminSession();
+      if (!stillAdmin) {
+        showToast('เซสชันแอดมินหมดอายุหรือไม่พบสิทธิ์ผู้ดูแลร้าน กรุณาเข้าสู่ระบบใหม่ค่ะ', 'error');
+        return false;
+      }
       let query = supabaseClient.from(table).update(patchObj);
       Object.entries(matchObj).forEach(([k, v]) => {
         query = query.eq(k, v);
       });
       const { error } = await query;
       if (error) {
-        showToast('บันทึกข้อมูลไม่สำเร็จ: ' + error.message, 'error');
+        showToast(formatSafeErrorMessage(error, 'บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
         return false;
       }
       renderHeader();
@@ -3980,11 +4407,15 @@
     }
 
     async function dbAdminUpsertShopSettings(patchObj) {
-      if (!uiState.isAdminAuthenticated) return false;
+      const stillAdmin = await verifyCurrentAdminSession();
+      if (!stillAdmin) {
+        showToast('เซสชันแอดมินหมดอายุหรือไม่พบสิทธิ์ผู้ดูแลร้าน กรุณาเข้าสู่ระบบใหม่ค่ะ', 'error');
+        return false;
+      }
       const payload = { id: 1, ...patchObj };
       const { error } = await supabaseClient.from('shop_settings').upsert(payload, { onConflict: 'id' });
       if (error) {
-        showToast('บันทึกการตั้งค่าร้านไม่สำเร็จ: ' + error.message, 'error');
+        showToast(formatSafeErrorMessage(error, 'บันทึกการตั้งค่าร้านไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
         return false;
       }
       renderHeader();
@@ -3993,15 +4424,27 @@
     }
 
     async function dbAdminUpsertServiceSection(sectionKey, patchObj) {
-      if (!uiState.isAdminAuthenticated) return false;
+      const stillAdmin = await verifyCurrentAdminSession();
+      if (!stillAdmin) {
+        showToast('เซสชันแอดมินหมดอายุหรือไม่พบสิทธิ์ผู้ดูแลร้าน กรุณาเข้าสู่ระบบใหม่ค่ะ', 'error');
+        return false;
+      }
       const payload = { section_key: sectionKey, ...patchObj };
       const { error } = await supabaseClient.from('service_sections').upsert(payload, { onConflict: 'section_key' });
       if (error) {
-        showToast('บันทึกข้อมูลไม่สำเร็จ: ' + error.message, 'error');
+        showToast(formatSafeErrorMessage(error, 'บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
         return false;
       }
       renderActiveTab();
       return true;
+    }
+
+    /* Helper อัปเดตฟิลด์รายการคิวงานในหน้าแอดมินผ่าน Index อย่างปลอดภัย */
+    async function adminUpdateQueueField(idx, stateKey, dbCol, val) {
+      const q = appState.queues[idx];
+      if (!q) return;
+      q[stateKey] = val;
+      await dbAdminUpdate('queues', { id: q.id }, { [dbCol]: val });
     }
 
     function renderAdminPanel() {
@@ -4087,7 +4530,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="font-bold text-sm text-sky-950">จัดการรายการเกมและแพ็กเกจเติมเกม (${games.length} เกม)</h3>
-                <p class="text-[11px] text-slate-500">เพิ่ม ลบ แก้ไขชื่อเกม รูปปก ป้ายกำกับ และเรทราคาแพ็กเกจเติมเกมลงใน Supabase</p>
+                <p class="text-[11px] text-slate-500">อัปโหลดรูปปกขึ้น Supabase Storage (shop-public) และแก้ไขเรทราคาแพ็กเกจ</p>
               </div>
               <button type="button" onclick="adminAddTopupGame(this)" class="px-4 py-2 rounded-full bg-[#B3E9FF] text-sky-950 font-bold shadow-sm">
                 + เพิ่มเกมใหม่
@@ -4104,10 +4547,10 @@
                         <div class="bg-white p-4 rounded-[1.8rem] border border-[#e1f5ff] space-y-3">
                           <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-3">
-                              <img src="${g.imageUrl}" class="w-20 h-14 rounded-2xl object-cover border border-[#d4f2ff] shrink-0" />
+                              <img src="${sanitizeMediaSrc(g.imageUrl, DEFAULT_FALLBACK_IMAGES.game)}" class="w-20 h-14 rounded-2xl object-cover border border-[#d4f2ff] shrink-0" />
                               <label class="px-3.5 py-1.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
                                 <i class="fa-solid fa-image mr-1"></i>เปลี่ยนปกเกม
-                                <input type="file" accept="image/*" class="hidden" onchange="triggerAdminGameCoverCrop(event, ${gi})" />
+                                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerAdminGameCoverCrop(event, ${gi})" />
                               </label>
                             </div>
                             <button type="button" onclick="adminDeleteTopupGame(${gi}, this)"
@@ -4196,7 +4639,7 @@
           .single();
 
         if (error) {
-          showToast('เพิ่มเกมไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มเกมไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
 
@@ -4233,7 +4676,7 @@
       await runWithActionLock(`del_game_${game.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('games').delete().eq('id', game.id);
         if (error) {
-          showToast('ลบเกมไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบเกมไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         if (uiState.selectedGameId === game.id) {
@@ -4261,7 +4704,7 @@
           .select()
           .single();
         if (error) {
-          showToast('เพิ่มแพ็กเกจไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มแพ็กเกจไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         game.packages.push({
@@ -4282,7 +4725,7 @@
       await runWithActionLock(`del_pkg_${pkg.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('game_packages').delete().eq('id', pkg.id);
         if (error) {
-          showToast('ลบแพ็กเกจไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบแพ็กเกจไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         game.packages.splice(pkgIdx, 1);
@@ -4295,11 +4738,16 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      openImageCropper(file, 560, 320, async (compressedUrl) => {
+      openImageCropper(file, 560, 320, async (blob) => {
         const g = appState.games[gameIdx];
-        if (g) {
-          g.imageUrl = compressedUrl;
-          await dbAdminUpdate('games', { id: g.id }, { image_url: compressedUrl }, true);
+        if (!g) return;
+        try {
+          const publicUrl = await uploadBlobToPublicStorage(blob, 'games', true);
+          g.imageUrl = publicUrl;
+          await dbAdminUpdate('games', { id: g.id }, { image_url: publicUrl }, true);
+          showToast('อัปโหลดรูปปกเกมเรียบร้อยแล้ว ✨', 'success');
+        } catch (err) {
+          showToast(formatSafeErrorMessage(err, 'อัปโหลดรูปปกเกมไม่สำเร็จค่ะ'), 'error');
         }
       });
     }
@@ -4313,7 +4761,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="font-bold text-sm text-sky-950">จัดการรีวิวบนหน้ารีวิว (${reviews.length} รายการ)</h3>
-                <p class="text-[11px] text-slate-500">เพิ่มรีวิวใหม่ แก้ไขชื่อ คะแนน ข้อความ วันที่ รูปภาพ และลบรีวิวใน Supabase</p>
+                <p class="text-[11px] text-slate-500">เพิ่มรีวิวใหม่ แก้ไขชื่อ คะแนน ข้อความ วันที่ อัปโหลดรูปขึ้น Storage และลบรีวิว</p>
               </div>
               <button type="button" onclick="adminAddReview(this)" class="px-4 py-2 rounded-full bg-[#B3E9FF] text-sky-950 font-bold shadow-sm">
                 + เพิ่มรีวิวใหม่
@@ -4370,12 +4818,12 @@
                           <div class="flex flex-wrap items-center gap-3 pt-1">
                             ${
                               rev.imageUrl
-                                ? `<img src="${rev.imageUrl}" class="w-20 h-14 rounded-2xl object-cover border border-[#d4f2ff]" />`
+                                ? `<img src="${sanitizeMediaSrc(rev.imageUrl, '')}" class="w-20 h-14 rounded-2xl object-cover border border-[#d4f2ff]" />`
                                 : '<span class="text-[11px] text-slate-400">ไม่มีรูปภาพประกอบ</span>'
                             }
                             <label class="px-3.5 py-1.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
                               <i class="fa-solid fa-image mr-1"></i>${rev.imageUrl ? 'เปลี่ยนรูปภาพรีวิว' : 'เพิ่มรูปภาพรีวิว'}
-                              <input type="file" accept="image/*" class="hidden" onchange="handleAdminReviewImage(event, ${idx})" />
+                              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="handleAdminReviewImage(event, ${idx})" />
                             </label>
                             ${
                               rev.imageUrl
@@ -4416,7 +4864,7 @@
           .single();
 
         if (error) {
-          showToast('เพิ่มรีวิวไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มรีวิวไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
 
@@ -4439,7 +4887,7 @@
       await runWithActionLock(`del_rev_${rev.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('reviews').delete().eq('id', rev.id);
         if (error) {
-          showToast('ลบรีวิวไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบรีวิวไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.reviews.splice(idx, 1);
@@ -4452,17 +4900,21 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      compressCustomerImage(file, 900, async (dataUrl) => {
+      compressCustomerImageToBlob(file, 960, async ({ blob }) => {
         const rev = appState.reviews[idx];
-        if (rev) {
-          rev.imageUrl = dataUrl;
-          await dbAdminUpdate('reviews', { id: rev.id }, { image_url: dataUrl }, true);
-          showToast('อัปเดตรูปภาพรีวิวเรียบร้อยแล้ว ✨', 'success');
+        if (!rev) return;
+        try {
+          const publicUrl = await uploadBlobToPublicStorage(blob, 'reviews', true);
+          rev.imageUrl = publicUrl;
+          await dbAdminUpdate('reviews', { id: rev.id }, { image_url: publicUrl }, true);
+          showToast('อัปโหลดรูปภาพรีวิวเรียบร้อยแล้ว ✨', 'success');
+        } catch (err) {
+          showToast(formatSafeErrorMessage(err, 'อัปโหลดรูปภาพรีวิวไม่สำเร็จค่ะ'), 'error');
         }
       });
     }
 
-    /* --- หน้าแอดมินจัดการคลิปที่ปล่อยเอฟ --- */
+    /* --- หน้าแอดมินจัดการคลิปที่ปล่อยเอฟ (ไฟล์ลับเก็บในตาราง ready_clip_files + shop-private) --- */
     function renderAdminClips() {
       const clips = appState.clips || [];
       return `
@@ -4471,7 +4923,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="font-bold text-sm text-sky-950">จัดการคลิปที่ปล่อยเอฟ (${clips.length} รายการ)</h3>
-                <p class="text-[11px] text-slate-500">เพิ่ม แก้ไข ลบคลิป ตั้งสถานะ ยังอยู่ / ออกแล้ว และกำหนดลิงก์ดาวน์โหลดเฉพาะผู้ซื้อ</p>
+                <p class="text-[11px] text-slate-500">ภาพตัวอย่างเก็บใน shop-public ส่วนไฟล์คลิปต้นฉบับเก็บในตารางลับ ready_clip_files (เฉพาะแอดมินและผู้โอนซื้อ)</p>
               </div>
               <button type="button" onclick="adminAddClip(this)" class="px-4 py-2 rounded-full bg-[#B3E9FF] text-sky-950 font-bold shadow-sm">
                 + เพิ่มคลิปปล่อยเอฟใหม่
@@ -4484,71 +4936,77 @@
                   ? '<p class="text-slate-400 text-center py-6">ไม่มีข้อมูลคลิปในระบบ</p>'
                   : clips
                       .map(
-                        (clip, idx) => `
-                        <div class="bg-white p-4 rounded-[1.8rem] border border-[#e1f5ff] space-y-3">
-                          <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-3">
-                              <img src="${clip.previewUrl}" class="w-24 h-16 rounded-2xl object-cover border border-[#d4f2ff] shrink-0" />
-                              <label class="px-3.5 py-1.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
-                                <i class="fa-solid fa-image mr-1"></i>เปลี่ยนภาพตัวอย่าง
-                                <input type="file" accept="image/*" class="hidden" onchange="triggerAdminClipPreviewCrop(event, ${idx})" />
-                              </label>
-                            </div>
+                        (clip, idx) => {
+                          const hasPrivateFile = clip.downloadPath && !/^(https?:\/\/|data:)/i.test(clip.downloadPath);
+                          return `
+                            <div class="bg-white p-4 rounded-[1.8rem] border border-[#e1f5ff] space-y-3">
+                              <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-3">
+                                  <img src="${sanitizeMediaSrc(clip.previewUrl, DEFAULT_FALLBACK_IMAGES.clip)}" class="w-24 h-16 rounded-2xl object-cover border border-[#d4f2ff] shrink-0" />
+                                  <label class="px-3.5 py-1.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
+                                    <i class="fa-solid fa-image mr-1"></i>เปลี่ยนภาพตัวอย่าง
+                                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerAdminClipPreviewCrop(event, ${idx})" />
+                                  </label>
+                                </div>
 
-                            <div class="flex flex-wrap items-center gap-1.5">
-                              <select onchange="adminChangeClipStatus(${idx}, this.value)"
-                                class="px-3.5 py-1.5 rounded-full border font-bold ${
-                                  clip.status === 'ออกแล้ว'
-                                    ? 'bg-rose-50 text-rose-600 border-rose-200'
-                                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                }">
-                                <option value="ยังอยู่" ${clip.status !== 'ออกแล้ว' ? 'selected' : ''}>สถานะ: ยังอยู่</option>
-                                <option value="ออกแล้ว" ${clip.status === 'ออกแล้ว' ? 'selected' : ''}>สถานะ: ออกแล้ว</option>
-                              </select>
-                              <button type="button" onclick="adminDeleteClip(${idx}, this)"
-                                class="px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-600 font-semibold">
-                                ลบคลิป
-                              </button>
-                            </div>
-                          </div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                  <select onchange="adminChangeClipStatus(${idx}, this.value)"
+                                    class="px-3.5 py-1.5 rounded-full border font-bold ${
+                                      clip.status === 'ออกแล้ว'
+                                        ? 'bg-rose-50 text-rose-600 border-rose-200'
+                                        : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    }">
+                                    <option value="ยังอยู่" ${clip.status !== 'ออกแล้ว' ? 'selected' : ''}>สถานะ: ยังอยู่</option>
+                                    <option value="ออกแล้ว" ${clip.status === 'ออกแล้ว' ? 'selected' : ''}>สถานะ: ออกแล้ว</option>
+                                  </select>
+                                  <button type="button" onclick="adminDeleteClip(${idx}, this)"
+                                    class="px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-600 font-semibold">
+                                    ลบคลิป
+                                  </button>
+                                </div>
+                              </div>
 
-                          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <div class="sm:col-span-2">
-                              <label class="text-[10px] text-slate-500 block mb-0.5">ชื่อคลิป</label>
-                              <input type="text" value="${escapeHtml(clip.title)}"
-                                onchange="appState.clips[${idx}].title=this.value; dbAdminUpdate('ready_clips', {id:'${clip.id}'}, {title:this.value})"
-                                placeholder="กรอกชื่อคลิป"
-                                class="w-full px-3.5 py-1.5 rounded-full border border-[#B3E9FF] font-bold" />
-                            </div>
-                            <div>
-                              <label class="text-[10px] text-slate-500 block mb-0.5">ราคา (บาท)</label>
-                              <input type="number" min="0" value="${Number(clip.price || 0)}"
-                                onchange="const pr=Math.max(0, Number(this.value)||0); appState.clips[${idx}].price=pr; dbAdminUpdate('ready_clips', {id:'${clip.id}'}, {price:pr})"
-                                class="w-full px-3.5 py-1.5 rounded-full border border-[#B3E9FF] font-bold text-sky-800" />
-                            </div>
-                          </div>
+                              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <div class="sm:col-span-2">
+                                  <label class="text-[10px] text-slate-500 block mb-0.5">ชื่อคลิป</label>
+                                  <input type="text" value="${escapeHtml(clip.title)}"
+                                    onchange="appState.clips[${idx}].title=this.value; dbAdminUpdate('ready_clips', {id:'${clip.id}'}, {title:this.value})"
+                                    placeholder="กรอกชื่อคลิป"
+                                    class="w-full px-3.5 py-1.5 rounded-full border border-[#B3E9FF] font-bold" />
+                                </div>
+                                <div>
+                                  <label class="text-[10px] text-slate-500 block mb-0.5">ราคา (บาท)</label>
+                                  <input type="number" min="0" value="${Number(clip.price || 0)}"
+                                    onchange="const pr=Math.max(0, Number(this.value)||0); appState.clips[${idx}].price=pr; dbAdminUpdate('ready_clips', {id:'${clip.id}'}, {price:pr})"
+                                    class="w-full px-3.5 py-1.5 rounded-full border border-[#B3E9FF] font-bold text-sky-800" />
+                                </div>
+                              </div>
 
-                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div>
-                              <label class="text-[10px] text-slate-500 block mb-0.5">รายละเอียดคลิป</label>
-                              <textarea rows="2" onchange="appState.clips[${idx}].description=this.value; dbAdminUpdate('ready_clips', {id:'${clip.id}'}, {description:this.value})"
-                                placeholder="กรอกรายละเอียดไฟล์คลิป..."
-                                class="w-full px-3.5 py-2 rounded-[1.2rem] border border-[#B3E9FF]">${escapeHtml(clip.description || '')}</textarea>
+                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                  <label class="text-[10px] text-slate-500 block mb-0.5">รายละเอียดคลิป</label>
+                                  <textarea rows="2" onchange="appState.clips[${idx}].description=this.value; dbAdminUpdate('ready_clips', {id:'${clip.id}'}, {description:this.value})"
+                                    placeholder="กรอกรายละเอียดไฟล์คลิป..."
+                                    class="w-full px-3.5 py-2 rounded-[1.2rem] border border-[#B3E9FF]">${escapeHtml(clip.description || '')}</textarea>
+                                </div>
+                                <div class="space-y-1.5">
+                                  <label class="text-[10px] text-slate-500 block">
+                                    ไฟล์คลิปส่วนตัว (Private File Path) หรือลิงก์ภายนอก (เก็บในตารางลับ)
+                                    ${hasPrivateFile ? `<span class="text-emerald-600 font-bold ml-1">[เก็บใน shop-private แล้ว]</span>` : ''}
+                                  </label>
+                                  <input type="text" value="${escapeHtml(clip.downloadPath || '')}"
+                                    onchange="adminSaveClipSecretFilePath(${idx}, this.value)"
+                                    placeholder="clips/xxxx.mp4 หรือ https://drive.google.com/..."
+                                    class="w-full px-3.5 py-1.5 rounded-full border border-[#B3E9FF] font-mono text-[11px]" />
+                                  <label class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
+                                    <i class="fa-solid fa-lock"></i> อัปโหลดวิดีโอเข้า Private Storage (สูงสุด 50MB)
+                                    <input type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" onchange="handleAdminClipVideoUpload(event, ${idx})" />
+                                  </label>
+                                </div>
+                              </div>
                             </div>
-                            <div class="space-y-1.5">
-                              <label class="text-[10px] text-slate-500 block">ลิงก์ดาวน์โหลด / ไฟล์คลิป (ปลดล็อกเฉพาะผู้โอนซื้อคลิปนี้)</label>
-                              <input type="text" value="${clip.downloadUrl && clip.downloadUrl.startsWith('data:') ? '[อัปโหลดไฟล์วิดีโอในเครื่องแล้ว]' : escapeHtml(clip.downloadUrl || '')}"
-                                onchange="if(!this.value.startsWith('[')){ const u=this.value.trim(); appState.clips[${idx}].downloadUrl=u; dbAdminUpdate('ready_clips', {id:'${clip.id}'}, {download_url:u}); }"
-                                placeholder="https://drive.google.com/..."
-                                class="w-full px-3.5 py-1.5 rounded-full border border-[#B3E9FF]" />
-                              <label class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
-                                <i class="fa-solid fa-upload"></i> อัปโหลดไฟล์วิดีโอจากเครื่อง (MP4)
-                                <input type="file" accept="video/*" class="hidden" onchange="handleAdminClipVideoUpload(event, ${idx})" />
-                              </label>
-                            </div>
-                          </div>
-                        </div>
-                      `
+                          `;
+                        }
                       )
                       .join('')
               }
@@ -4556,6 +5014,21 @@
           </div>
         </div>
       `;
+    }
+
+    async function adminSaveClipSecretFilePath(idx, rawPath) {
+      const clip = appState.clips[idx];
+      if (!clip || !uiState.isAdminAuthenticated) return;
+      const cleanPath = String(rawPath || '').trim();
+      const { error } = await supabaseClient
+        .from('ready_clip_files')
+        .upsert({ clip_id: clip.id, file_path: cleanPath }, { onConflict: 'clip_id' });
+      if (error) {
+        showToast(formatSafeErrorMessage(error, 'บันทึกไฟล์คลิปไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
+        return;
+      }
+      clip.downloadPath = cleanPath;
+      renderAdminPanel();
     }
 
     async function adminAddClip(btnEl) {
@@ -4569,16 +5042,19 @@
             price: 149,
             status: 'ยังอยู่',
             preview_url: defaultPreview,
-            download_url: '',
             sort_order: 0
           })
           .select()
           .single();
 
         if (error) {
-          showToast('เพิ่มคลิปไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มคลิปไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
+
+        await supabaseClient
+          .from('ready_clip_files')
+          .upsert({ clip_id: data.id, file_path: '' }, { onConflict: 'clip_id' });
 
         appState.clips.unshift({
           id: data.id,
@@ -4587,7 +5063,7 @@
           price: Number(data.price),
           status: data.status,
           previewUrl: data.preview_url || defaultPreview,
-          downloadUrl: data.download_url || ''
+          downloadPath: ''
         });
         renderActiveTab();
         renderAdminPanel();
@@ -4611,11 +5087,11 @@
       await runWithActionLock(`del_clip_${clip.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('ready_clips').delete().eq('id', clip.id);
         if (error) {
-          showToast('ลบคลิปไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบคลิปไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         uiState.clipCart = uiState.clipCart.filter((id) => id !== clip.id);
-        uiState.clipUnlockedIds = uiState.clipUnlockedIds.filter((id) => id !== clip.id);
+        delete uiState.clipUnlockedOrders[clip.id];
         appState.clips.splice(idx, 1);
         renderActiveTab();
         renderAdminPanel();
@@ -4626,37 +5102,39 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      openImageCropper(file, 640, 400, async (compressedUrl) => {
+      openImageCropper(file, 640, 400, async (blob) => {
         const clip = appState.clips[idx];
-        if (clip) {
-          clip.previewUrl = compressedUrl;
-          await dbAdminUpdate('ready_clips', { id: clip.id }, { preview_url: compressedUrl }, true);
+        if (!clip) return;
+        try {
+          const publicUrl = await uploadBlobToPublicStorage(blob, 'clip-previews', true);
+          clip.previewUrl = publicUrl;
+          await dbAdminUpdate('ready_clips', { id: clip.id }, { preview_url: publicUrl }, true);
+          showToast('อัปโหลดภาพตัวอย่างคลิปเรียบร้อยแล้ว ✨', 'success');
+        } catch (err) {
+          showToast(formatSafeErrorMessage(err, 'อัปโหลดภาพตัวอย่างไม่สำเร็จค่ะ'), 'error');
         }
       });
     }
 
-    function handleAdminClipVideoUpload(e, idx) {
+    async function handleAdminClipVideoUpload(e, idx) {
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      if (!file.type.startsWith('video/')) {
-        showToast('กรุณาเลือกไฟล์วิดีโอเท่านั้นค่ะ', 'error');
+      const check = await validateUploadFile(file, ALLOWED_VIDEO_MIMES, MAX_ADMIN_VIDEO_BYTES);
+      if (!check.ok) {
+        showToast(check.message, 'error');
         return;
       }
-      if (file.size > 4.5 * 1024 * 1024) {
-        showToast('ไฟล์วิดีโอใหญ่เกิน 4.5MB แนะนำให้ใส่ลิงก์ Google Drive / URL แทนค่ะ', 'error');
-        return;
+      const clip = appState.clips[idx];
+      if (!clip) return;
+
+      try {
+        const privateFilePath = await uploadBlobToPrivateStorage(file, 'clips', true);
+        await adminSaveClipSecretFilePath(idx, privateFilePath);
+        showToast('อัปโหลดไฟล์วิดีโอเข้า Private Storage (shop-private) เรียบร้อยแล้ว 🎬', 'success');
+      } catch (err) {
+        showToast(formatSafeErrorMessage(err, 'อัปโหลดไฟล์วิดีโอไม่สำเร็จค่ะ'), 'error');
       }
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        const clip = appState.clips[idx];
-        if (clip) {
-          clip.downloadUrl = ev.target.result;
-          await dbAdminUpdate('ready_clips', { id: clip.id }, { download_url: ev.target.result }, true);
-          showToast('อัปโหลดไฟล์คลิปสำหรับส่งให้ผู้ซื้อเรียบร้อยแล้ว 🎬', 'success');
-        }
-      };
-      reader.readAsDataURL(file);
     }
 
     /* --- หน้าแอดมินจัดการคลังปล่อยเอฟ --- */
@@ -4677,7 +5155,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 class="font-bold text-sm text-sky-950">${sec.label} (${list.length})</h3>
-                      <p class="text-[11px] text-slate-500">เพิ่ม/ลบ รูปภาพหรือวิดีโอ แก้ไขชื่องาน ราคา รายละเอียด และสถานะ ยังอยู่ / ออกแล้ว</p>
+                      <p class="text-[11px] text-slate-500">อัปโหลดรูปภาพหรือวิดีโอตัวอย่างขึ้น Supabase Storage (shop-public)</p>
                     </div>
                     <button type="button" onclick="adminAddStockVaultItem('${sec.key}', this)"
                       class="px-3.5 py-1.5 rounded-full bg-[#B3E9FF] text-sky-950 font-bold shadow-sm">
@@ -4691,80 +5169,83 @@
                         ? '<p class="text-slate-400 text-center py-4">ไม่มีข้อมูลรายการในหมวดนี้</p>'
                         : list
                             .map(
-                              (item, idx) => `
-                              <div class="bg-white p-4 rounded-[1.8rem] border border-[#e1f5ff] space-y-3">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                  <div class="flex items-center gap-3">
-                                    <div class="w-24 h-16 rounded-2xl overflow-hidden border border-[#d4f2ff] bg-[#fafdff] shrink-0">
-                                      ${
-                                        item.mediaType === 'video'
-                                          ? `<video src="${escapeHtml(item.mediaUrl)}" class="w-full h-full object-cover bg-slate-900" muted></video>`
-                                          : `<img src="${item.mediaUrl}" class="w-full h-full object-cover" />`
-                                      }
+                              (item, idx) => {
+                                const safeMedia = sanitizeMediaSrc(item.mediaUrl, DEFAULT_FALLBACK_IMAGES.stockVault);
+                                return `
+                                  <div class="bg-white p-4 rounded-[1.8rem] border border-[#e1f5ff] space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                      <div class="flex items-center gap-3">
+                                        <div class="w-24 h-16 rounded-2xl overflow-hidden border border-[#d4f2ff] bg-[#fafdff] shrink-0">
+                                          ${
+                                            item.mediaType === 'video'
+                                              ? `<video src="${safeMedia}" class="w-full h-full object-cover bg-slate-900" muted></video>`
+                                              : `<img src="${safeMedia}" class="w-full h-full object-cover" />`
+                                          }
+                                        </div>
+                                        <div class="flex flex-wrap gap-1.5">
+                                          <label class="px-3 py-1.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
+                                            <i class="fa-solid fa-image mr-1"></i>อัปโหลดรูป
+                                            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerStockVaultImageCrop(event, '${sec.key}', ${idx})" />
+                                          </label>
+                                          <label class="px-3 py-1.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
+                                            <i class="fa-solid fa-video mr-1"></i>อัปโหลดวิดีโอ (สูงสุด 50MB)
+                                            <input type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" onchange="handleStockVaultVideoUpload(event, '${sec.key}', ${idx})" />
+                                          </label>
+                                        </div>
+                                      </div>
+
+                                      <div class="flex items-center gap-2">
+                                        <select onchange="appState.stockVaults['${sec.key}'][${idx}].status=this.value; dbAdminUpdate('stock_vault_items', {id:'${item.id}'}, {status:this.value}, true)"
+                                          class="px-3.5 py-1.5 rounded-full border font-bold ${
+                                            item.status === 'ออกแล้ว'
+                                              ? 'bg-rose-50 text-rose-600 border-rose-200'
+                                              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                          }">
+                                          <option value="ยังอยู่" ${item.status !== 'ออกแล้ว' ? 'selected' : ''}>สถานะ: ยังอยู่</option>
+                                          <option value="ออกแล้ว" ${item.status === 'ออกแล้ว' ? 'selected' : ''}>สถานะ: ออกแล้ว</option>
+                                        </select>
+                                        <button type="button" onclick="adminDeleteStockVaultItem('${sec.key}', ${idx}, this)"
+                                          class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 font-semibold">
+                                          ลบ
+                                        </button>
+                                      </div>
                                     </div>
-                                    <div class="flex flex-wrap gap-1.5">
-                                      <label class="px-3 py-1.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
-                                        <i class="fa-solid fa-image mr-1"></i>อัปโหลดรูป
-                                        <input type="file" accept="image/*" class="hidden" onchange="triggerStockVaultImageCrop(event, '${sec.key}', ${idx})" />
-                                      </label>
-                                      <label class="px-3 py-1.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
-                                        <i class="fa-solid fa-video mr-1"></i>อัปโหลดวิดีโอ
-                                        <input type="file" accept="video/*" class="hidden" onchange="handleStockVaultVideoUpload(event, '${sec.key}', ${idx})" />
-                                      </label>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                      <div class="sm:col-span-2">
+                                        <label class="text-[10px] text-slate-500 block mb-0.5">ชื่องาน</label>
+                                        <input type="text" value="${escapeHtml(item.title)}"
+                                          onchange="appState.stockVaults['${sec.key}'][${idx}].title=this.value; dbAdminUpdate('stock_vault_items', {id:'${item.id}'}, {title:this.value})"
+                                          placeholder="กรอกชื่องาน"
+                                          class="w-full px-3.5 py-1.5 rounded-full border border-[#B3E9FF] font-bold" />
+                                      </div>
+                                      <div>
+                                        <label class="text-[10px] text-slate-500 block mb-0.5">ราคา</label>
+                                        <input type="text" value="${escapeHtml(item.price)}"
+                                          onchange="appState.stockVaults['${sec.key}'][${idx}].price=this.value; dbAdminUpdate('stock_vault_items', {id:'${item.id}'}, {price_text:this.value})"
+                                          placeholder="เช่น 250 บาท"
+                                          class="w-full px-3.5 py-1.5 rounded-full border border-[#B3E9FF] font-bold text-sky-800" />
+                                      </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                      <div>
+                                        <label class="text-[10px] text-slate-500 block mb-0.5">รายละเอียดงาน</label>
+                                        <textarea rows="2" onchange="appState.stockVaults['${sec.key}'][${idx}].details=this.value; dbAdminUpdate('stock_vault_items', {id:'${item.id}'}, {details:this.value})"
+                                          placeholder="กรอกรายละเอียดงานที่ได้รับ..."
+                                          class="w-full px-3.5 py-2 rounded-[1.2rem] border border-[#B3E9FF]">${escapeHtml(item.details || '')}</textarea>
+                                      </div>
+                                      <div>
+                                        <label class="text-[10px] text-slate-500 block mb-0.5">ลิงก์วิดีโอภายนอก (MP4 URL)</label>
+                                        <input type="url" value="${item.mediaType === 'video' ? escapeHtml(item.mediaUrl) : ''}"
+                                          onchange="if(this.value.trim()){ const u=normalizeExternalUrl(this.value.trim()); if(u){ appState.stockVaults['${sec.key}'][${idx}].mediaType='video'; appState.stockVaults['${sec.key}'][${idx}].mediaUrl=u; dbAdminUpdate('stock_vault_items', {id:'${item.id}'}, {media_type:'video', media_url:u}, true); } }"
+                                          placeholder="https://example.com/preview.mp4"
+                                          class="w-full px-3.5 py-2 rounded-full border border-[#B3E9FF]" />
+                                      </div>
                                     </div>
                                   </div>
-
-                                  <div class="flex items-center gap-2">
-                                    <select onchange="appState.stockVaults['${sec.key}'][${idx}].status=this.value; dbAdminUpdate('stock_vault_items', {id:'${item.id}'}, {status:this.value}, true)"
-                                      class="px-3.5 py-1.5 rounded-full border font-bold ${
-                                        item.status === 'ออกแล้ว'
-                                          ? 'bg-rose-50 text-rose-600 border-rose-200'
-                                          : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                      }">
-                                      <option value="ยังอยู่" ${item.status !== 'ออกแล้ว' ? 'selected' : ''}>สถานะ: ยังอยู่</option>
-                                      <option value="ออกแล้ว" ${item.status === 'ออกแล้ว' ? 'selected' : ''}>สถานะ: ออกแล้ว</option>
-                                    </select>
-                                    <button type="button" onclick="adminDeleteStockVaultItem('${sec.key}', ${idx}, this)"
-                                      class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 font-semibold">
-                                      ลบ
-                                    </button>
-                                  </div>
-                                </div>
-
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                  <div class="sm:col-span-2">
-                                    <label class="text-[10px] text-slate-500 block mb-0.5">ชื่องาน</label>
-                                    <input type="text" value="${escapeHtml(item.title)}"
-                                      onchange="appState.stockVaults['${sec.key}'][${idx}].title=this.value; dbAdminUpdate('stock_vault_items', {id:'${item.id}'}, {title:this.value})"
-                                      placeholder="กรอกชื่องาน"
-                                      class="w-full px-3.5 py-1.5 rounded-full border border-[#B3E9FF] font-bold" />
-                                  </div>
-                                  <div>
-                                    <label class="text-[10px] text-slate-500 block mb-0.5">ราคา</label>
-                                    <input type="text" value="${escapeHtml(item.price)}"
-                                      onchange="appState.stockVaults['${sec.key}'][${idx}].price=this.value; dbAdminUpdate('stock_vault_items', {id:'${item.id}'}, {price_text:this.value})"
-                                      placeholder="เช่น 250 บาท"
-                                      class="w-full px-3.5 py-1.5 rounded-full border border-[#B3E9FF] font-bold text-sky-800" />
-                                  </div>
-                                </div>
-
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                  <div>
-                                    <label class="text-[10px] text-slate-500 block mb-0.5">รายละเอียดงาน</label>
-                                    <textarea rows="2" onchange="appState.stockVaults['${sec.key}'][${idx}].details=this.value; dbAdminUpdate('stock_vault_items', {id:'${item.id}'}, {details:this.value})"
-                                      placeholder="กรอกรายละเอียดงานที่ได้รับ..."
-                                      class="w-full px-3.5 py-2 rounded-[1.2rem] border border-[#B3E9FF]">${escapeHtml(item.details || '')}</textarea>
-                                  </div>
-                                  <div>
-                                    <label class="text-[10px] text-slate-500 block mb-0.5">ลิงก์วิดีโอภายนอก (MP4 URL ถ้าไม่ใช้วิดีโอจากเครื่อง)</label>
-                                    <input type="url" value="${item.mediaType === 'video' && !item.mediaUrl.startsWith('data:') ? escapeHtml(item.mediaUrl) : ''}"
-                                      onchange="if(this.value.trim()){ const u=this.value.trim(); appState.stockVaults['${sec.key}'][${idx}].mediaType='video'; appState.stockVaults['${sec.key}'][${idx}].mediaUrl=u; dbAdminUpdate('stock_vault_items', {id:'${item.id}'}, {media_type:'video', media_url:u}, true); }"
-                                      placeholder="https://example.com/preview.mp4"
-                                      class="w-full px-3.5 py-2 rounded-full border border-[#B3E9FF]" />
-                                  </div>
-                                </div>
-                              </div>
-                            `
+                                `;
+                              }
                             )
                             .join('')
                     }
@@ -4796,7 +5277,7 @@
           .single();
 
         if (error) {
-          showToast('เพิ่มรายการปล่อยเอฟไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มรายการปล่อยเอฟไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
 
@@ -4822,7 +5303,7 @@
       await runWithActionLock(`del_vault_${item.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('stock_vault_items').delete().eq('id', item.id);
         if (error) {
-          showToast('ลบรายการไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบรายการไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.stockVaults[vaultKey].splice(idx, 1);
@@ -4835,37 +5316,42 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      openImageCropper(file, 640, 400, async (compressedUrl) => {
+      openImageCropper(file, 640, 400, async (blob) => {
         const item = appState.stockVaults[vaultKey][idx];
         if (!item) return;
-        item.mediaType = 'image';
-        item.mediaUrl = compressedUrl;
-        await dbAdminUpdate('stock_vault_items', { id: item.id }, { media_type: 'image', media_url: compressedUrl }, true);
+        try {
+          const publicUrl = await uploadBlobToPublicStorage(blob, `stock-vault/${vaultKey}`, true);
+          item.mediaType = 'image';
+          item.mediaUrl = publicUrl;
+          await dbAdminUpdate('stock_vault_items', { id: item.id }, { media_type: 'image', media_url: publicUrl }, true);
+          showToast('อัปโหลดรูปภาพเรียบร้อยแล้ว ✨', 'success');
+        } catch (err) {
+          showToast(formatSafeErrorMessage(err, 'อัปโหลดรูปภาพไม่สำเร็จค่ะ'), 'error');
+        }
       });
     }
 
-    function handleStockVaultVideoUpload(e, vaultKey, idx) {
+    async function handleStockVaultVideoUpload(e, vaultKey, idx) {
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      if (!file.type.startsWith('video/')) {
-        showToast('กรุณาเลือกไฟล์วิดีโอเท่านั้นค่ะ', 'error');
+      const check = await validateUploadFile(file, ALLOWED_VIDEO_MIMES, MAX_ADMIN_VIDEO_BYTES);
+      if (!check.ok) {
+        showToast(check.message, 'error');
         return;
       }
-      if (file.size > 4.5 * 1024 * 1024) {
-        showToast('ไฟล์วิดีโอใหญ่เกิน 4.5MB แนะนำให้ใส่ลิงก์วิดีโอ MP4 หรือย่อขนาดคลิปก่อนค่ะ', 'error');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        const item = appState.stockVaults[vaultKey][idx];
-        if (!item) return;
+      const item = appState.stockVaults[vaultKey][idx];
+      if (!item) return;
+
+      try {
+        const publicUrl = await uploadBlobToPublicStorage(file, `stock-vault/${vaultKey}`, true);
         item.mediaType = 'video';
-        item.mediaUrl = ev.target.result;
-        await dbAdminUpdate('stock_vault_items', { id: item.id }, { media_type: 'video', media_url: ev.target.result }, true);
-        showToast('อัปโหลดวิดีโอเรียบร้อยแล้ว 🎬', 'success');
-      };
-      reader.readAsDataURL(file);
+        item.mediaUrl = publicUrl;
+        await dbAdminUpdate('stock_vault_items', { id: item.id }, { media_type: 'video', media_url: publicUrl }, true);
+        showToast('อัปโหลดวิดีโอตัวอย่างขึ้น Storage เรียบร้อยแล้ว 🎬', 'success');
+      } catch (err) {
+        showToast(formatSafeErrorMessage(err, 'อัปโหลดวิดีโอไม่สำเร็จค่ะ'), 'error');
+      }
     }
 
     /* --- หน้าแอดมินจัดการสะสมแต้ม --- */
@@ -4880,7 +5366,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <h3 class="font-bold text-sm text-sky-950">รายการแจ้งโอน/ส่งสลิป รอคำนวณและอนุมัติแต้ม (${pending.length})</h3>
-                <p class="text-[11px] text-slate-500">ตรวจสอบสลิปและระบุจำนวนแต้มตามประเภทบริการของลูกค้า แล้วกดอนุมัติ</p>
+                <p class="text-[11px] text-slate-500">ตรวจสอบสลิปส่วนตัว (Private Storage) และระบุจำนวนแต้มตามประเภทบริการของลูกค้า</p>
               </div>
             </div>
 
@@ -4894,9 +5380,11 @@
                         <div class="bg-white p-3.5 rounded-[1.8rem] border border-[#e1f5ff] flex flex-wrap items-center justify-between gap-2">
                           <div class="flex items-center gap-3 min-w-0">
                             ${
-                              req.slipImageUrl
-                                ? `<img src="${req.slipImageUrl}" onclick="openLoyaltySlipLightbox(${idx})"
-                                    class="w-12 h-12 rounded-2xl object-cover border border-[#B3E9FF] cursor-pointer shrink-0" title="คลิกเพื่อดูสลิป" />`
+                              req.slipFilePath
+                                ? `<button type="button" onclick="openLoyaltySlipLightbox(${idx})"
+                                    class="px-3 py-1.5 rounded-full bg-[#f0faff] hover:bg-[#B3E9FF] border border-[#B3E9FF] text-sky-900 font-bold text-[11px] shrink-0">
+                                    <i class="fa-solid fa-file-invoice-dollar mr-1"></i>ดูสลิปส่วนตัว
+                                  </button>`
                                 : ''
                             }
                             <div class="min-w-0">
@@ -5020,7 +5508,7 @@
             .select()
             .single();
           if (createErr) {
-            showToast('สร้างสมาชิกไม่สำเร็จ: ' + createErr.message, 'error');
+            showToast(formatSafeErrorMessage(createErr, 'สร้างสมาชิกไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
             return;
           }
           member = {
@@ -5037,7 +5525,7 @@
             .update({ points: newTotal })
             .eq('id', member.id);
           if (updErr) {
-            showToast('อัปเดตแต้มไม่สำเร็จ: ' + updErr.message, 'error');
+            showToast(formatSafeErrorMessage(updErr, 'อัปเดตแต้มไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
             return;
           }
           member.points = newTotal;
@@ -5064,7 +5552,7 @@
           .update({ status: 'rejected' })
           .eq('id', req.id);
         if (error) {
-          showToast('เกิดข้อผิดพลาด: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ไม่สามารถปฏิเสธคำขอได้ในขณะนี้ค่ะ'), 'error');
           return;
         }
         appState.loyaltyPendingRequests.splice(reqIdx, 1);
@@ -5085,7 +5573,7 @@
           .select()
           .single();
         if (error) {
-          showToast('เพิ่มของรางวัลไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มของรางวัลไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.loyaltyRewards.push({
@@ -5105,7 +5593,7 @@
       await runWithActionLock(`del_reward_${rw.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('loyalty_rewards').delete().eq('id', rw.id);
         if (error) {
-          showToast('ลบของรางวัลไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบของรางวัลไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.loyaltyRewards.splice(idx, 1);
@@ -5123,7 +5611,7 @@
           .select()
           .single();
         if (error) {
-          showToast('เพิ่มสมาชิกไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มสมาชิกไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.loyaltyMembers.unshift({
@@ -5143,7 +5631,7 @@
       await runWithActionLock(`del_member_${member.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('loyalty_members').delete().eq('id', member.id);
         if (error) {
-          showToast('ลบสมาชิกไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบสมาชิกไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.loyaltyMembers.splice(idx, 1);
@@ -5166,7 +5654,7 @@
         .update({ name: clean })
         .eq('id', member.id);
       if (error) {
-        showToast('เปลี่ยนชื่อสมาชิกไม่สำเร็จ: ' + error.message, 'error');
+        showToast(formatSafeErrorMessage(error, 'เปลี่ยนชื่อสมาชิกไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
         renderAdminPanel();
         return;
       }
@@ -5247,7 +5735,7 @@
                               <input type="text" value="${escapeHtml(h.title)}" onchange="appState.highlights[${i}].title=this.value; dbAdminUpdate('store_highlights', {id:'${h.id}'}, {title:this.value})" placeholder="ชื่อไฮไลท์" class="px-3 py-1.5 rounded-full border border-[#B3E9FF] font-semibold flex-1 min-w-[150px]" />
                               <label class="px-3 py-1.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
                                 เปลี่ยนรูปปก 9:16
-                                <input type="file" accept="image/*" class="hidden" onchange="triggerHighlightCoverCrop(event, ${i})" />
+                                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerHighlightCoverCrop(event, ${i})" />
                               </label>
                               <div class="flex gap-1">
                                 <button type="button" onclick="moveDbItem('store_highlights', appState.highlights, ${i}, -1)" class="px-2.5 py-1 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-900">↑</button>
@@ -5260,7 +5748,7 @@
                                 .map(
                                   (imgSrc, imgIdx) => `
                                   <div class="relative w-11 h-16 rounded-2xl overflow-hidden border border-[#d4f2ff] bg-white">
-                                    <img src="${imgSrc}" class="w-full h-full object-cover" />
+                                    <img src="${sanitizeMediaSrc(imgSrc, DEFAULT_FALLBACK_IMAGES.highlight)}" class="w-full h-full object-cover" />
                                     ${
                                       imgs.length > 1
                                         ? `<button type="button" onclick="adminRemoveHighlightImage(${i}, ${imgIdx})"
@@ -5273,7 +5761,7 @@
                                 .join('')}
                               <label class="px-3.5 py-1.5 rounded-full bg-[#B3E9FF]/60 hover:bg-[#B3E9FF] text-sky-950 font-semibold cursor-pointer inline-flex items-center gap-1">
                                 <i class="fa-solid fa-plus"></i> เพิ่มรูปในไฮไลท์นี้ (9:16)
-                                <input type="file" accept="image/*" class="hidden" onchange="triggerHighlightImageCrop(event, ${i})" />
+                                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerHighlightImageCrop(event, ${i})" />
                               </label>
                             </div>
                           </div>
@@ -5298,10 +5786,10 @@
                       .map(
                         (s, i) => `
                         <div class="bg-white p-3 rounded-[1.6rem] border border-[#e1f5ff] flex flex-wrap items-center gap-2">
-                          <img src="${s.imageUrl}" class="w-12 h-9 rounded-xl object-cover border border-[#d4f2ff] shrink-0" />
+                          <img src="${sanitizeMediaSrc(s.imageUrl, DEFAULT_FALLBACK_IMAGES.service)}" class="w-12 h-9 rounded-xl object-cover border border-[#d4f2ff] shrink-0" />
                           <label class="px-2.5 py-1.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
                             รูป
-                            <input type="file" accept="image/*" class="hidden" onchange="triggerStoreServiceImageCrop(event, ${i})" />
+                            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerStoreServiceImageCrop(event, ${i})" />
                           </label>
                           <input type="text" value="${escapeHtml(s.title)}" onchange="appState.storeServices[${i}].title=this.value; dbAdminUpdate('store_services', {id:'${s.id}'}, {title:this.value})" class="px-3 py-1.5 rounded-full border border-[#B3E9FF] font-semibold w-40" />
                           <input type="text" value="${escapeHtml(s.description)}" onchange="appState.storeServices[${i}].description=this.value; dbAdminUpdate('store_services', {id:'${s.id}'}, {description:this.value})" class="px-3 py-1.5 rounded-full border border-[#B3E9FF] flex-1 min-w-[150px]" />
@@ -5377,10 +5865,10 @@
                         (grp, gi) => `
                         <div class="bg-white p-3.5 rounded-[1.8rem] border border-[#e1f5ff] space-y-2.5">
                           <div class="flex flex-wrap items-center gap-2">
-                            <img src="${grp.coverUrl}" class="w-16 h-10 rounded-xl object-cover border border-[#d4f2ff] shrink-0" />
+                            <img src="${sanitizeMediaSrc(grp.coverUrl, DEFAULT_FALLBACK_IMAGES.sampleGroup)}" class="w-16 h-10 rounded-xl object-cover border border-[#d4f2ff] shrink-0" />
                             <label class="px-3 py-1.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
                               เปลี่ยนปก
-                              <input type="file" accept="image/*" class="hidden" onchange="triggerSampleGroupCoverCrop(event, ${gi})" />
+                              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerSampleGroupCoverCrop(event, ${gi})" />
                             </label>
                             <input type="text" value="${escapeHtml(grp.title)}" onchange="appState.bannerSection.sampleGroups[${gi}].title=this.value; dbAdminUpdate('banner_sample_groups', {id:'${grp.id}'}, {title:this.value})"
                               placeholder="ชื่อกลุ่มตัวอย่าง" class="px-3 py-1.5 rounded-full border border-[#B3E9FF] font-bold flex-1 min-w-[160px]" />
@@ -5442,7 +5930,7 @@
         { onConflict: 'id' }
       );
       if (error) {
-        showToast('บันทึกแท็บไม่สำเร็จ: ' + error.message, 'error');
+        showToast(formatSafeErrorMessage(error, 'บันทึกแท็บไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
         return;
       }
       renderHeader();
@@ -5479,7 +5967,7 @@
           .select()
           .single();
         if (error) {
-          showToast('เพิ่มไฮไลท์ไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มไฮไลท์ไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.highlights.push({
@@ -5500,7 +5988,7 @@
       await runWithActionLock(`del_hl_${hl.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('store_highlights').delete().eq('id', hl.id);
         if (error) {
-          showToast('ลบไฮไลท์ไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบไฮไลท์ไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.highlights.splice(idx, 1);
@@ -5513,16 +6001,22 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      openImageCropper(file, 360, 640, async (compressedUrl) => {
+      openImageCropper(file, 360, 640, async (blob) => {
         const hl = appState.highlights[highlightIdx];
         if (!hl) return;
-        hl.imageUrl = compressedUrl;
-        if (!Array.isArray(hl.images) || hl.images.length === 0) {
-          hl.images = [compressedUrl];
-        } else {
-          hl.images[0] = compressedUrl;
+        try {
+          const publicUrl = await uploadBlobToPublicStorage(blob, 'highlights', true);
+          hl.imageUrl = publicUrl;
+          if (!Array.isArray(hl.images) || hl.images.length === 0) {
+            hl.images = [publicUrl];
+          } else {
+            hl.images[0] = publicUrl;
+          }
+          await dbAdminUpdate('store_highlights', { id: hl.id }, { cover_url: publicUrl, images: hl.images }, true);
+          showToast('อัปโหลดรูปปกไฮไลท์เรียบร้อยแล้ว ✨', 'success');
+        } catch (err) {
+          showToast(formatSafeErrorMessage(err, 'อัปโหลดรูปปกไฮไลท์ไม่สำเร็จค่ะ'), 'error');
         }
-        await dbAdminUpdate('store_highlights', { id: hl.id }, { cover_url: compressedUrl, images: hl.images }, true);
       });
     }
 
@@ -5530,15 +6024,21 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      openImageCropper(file, 360, 640, async (compressedUrl) => {
+      openImageCropper(file, 360, 640, async (blob) => {
         const hl = appState.highlights[highlightIdx];
         if (!hl) return;
-        if (!Array.isArray(hl.images)) {
-          hl.images = hl.imageUrl ? [hl.imageUrl] : [];
+        try {
+          const publicUrl = await uploadBlobToPublicStorage(blob, 'highlights', true);
+          if (!Array.isArray(hl.images)) {
+            hl.images = hl.imageUrl ? [hl.imageUrl] : [];
+          }
+          hl.images.push(publicUrl);
+          if (!hl.imageUrl) hl.imageUrl = publicUrl;
+          await dbAdminUpdate('store_highlights', { id: hl.id }, { cover_url: hl.imageUrl, images: hl.images }, true);
+          showToast('เพิ่มรูปภาพในไฮไลท์เรียบร้อยแล้ว ✨', 'success');
+        } catch (err) {
+          showToast(formatSafeErrorMessage(err, 'เพิ่มรูปภาพไม่สำเร็จค่ะ'), 'error');
         }
-        hl.images.push(compressedUrl);
-        if (!hl.imageUrl) hl.imageUrl = compressedUrl;
-        await dbAdminUpdate('store_highlights', { id: hl.id }, { cover_url: hl.imageUrl, images: hl.images }, true);
       });
     }
 
@@ -5565,7 +6065,7 @@
           .select()
           .single();
         if (error) {
-          showToast('เพิ่มบริการไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มบริการไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.storeServices.push({
@@ -5586,7 +6086,7 @@
       await runWithActionLock(`del_srv_${srv.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('store_services').delete().eq('id', srv.id);
         if (error) {
-          showToast('ลบบริการไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบบริการไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.storeServices.splice(idx, 1);
@@ -5599,11 +6099,16 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      openImageCropper(file, 520, 320, async (compressedUrl) => {
+      openImageCropper(file, 520, 320, async (blob) => {
         const srv = appState.storeServices[srvIdx];
-        if (srv) {
-          srv.imageUrl = compressedUrl;
-          await dbAdminUpdate('store_services', { id: srv.id }, { image_url: compressedUrl }, true);
+        if (!srv) return;
+        try {
+          const publicUrl = await uploadBlobToPublicStorage(blob, 'services', true);
+          srv.imageUrl = publicUrl;
+          await dbAdminUpdate('store_services', { id: srv.id }, { image_url: publicUrl }, true);
+          showToast('อัปโหลดรูปภาพบริการเรียบร้อยแล้ว ✨', 'success');
+        } catch (err) {
+          showToast(formatSafeErrorMessage(err, 'อัปโหลดรูปภาพบริการไม่สำเร็จค่ะ'), 'error');
         }
       });
     }
@@ -5620,7 +6125,7 @@
           .select()
           .single();
         if (error) {
-          showToast('เพิ่มแนวงานไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มแนวงานไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.bannerSection.styles.push({
@@ -5639,7 +6144,7 @@
       await runWithActionLock(`del_style_${st.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('banner_styles').delete().eq('id', st.id);
         if (error) {
-          showToast('ลบแนวงานไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบแนวงานไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.bannerSection.styles.splice(idx, 1);
@@ -5681,7 +6186,7 @@
           .select()
           .single();
         if (error) {
-          showToast('เพิ่มกลุ่มตัวอย่างไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มกลุ่มตัวอย่างไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.bannerSection.sampleGroups.push({
@@ -5703,7 +6208,7 @@
       await runWithActionLock(`del_grp_${grp.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('banner_sample_groups').delete().eq('id', grp.id);
         if (error) {
-          showToast('ลบกลุ่มตัวอย่างไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบกลุ่มตัวอย่างไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.bannerSection.sampleGroups.splice(idx, 1);
@@ -5716,11 +6221,16 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      openImageCropper(file, 560, 315, async (compressedUrl) => {
+      openImageCropper(file, 560, 315, async (blob) => {
         const grp = appState.bannerSection.sampleGroups[groupIdx];
-        if (grp) {
-          grp.coverUrl = compressedUrl;
-          await dbAdminUpdate('banner_sample_groups', { id: grp.id }, { cover_url: compressedUrl }, true);
+        if (!grp) return;
+        try {
+          const publicUrl = await uploadBlobToPublicStorage(blob, 'sample-groups', true);
+          grp.coverUrl = publicUrl;
+          await dbAdminUpdate('banner_sample_groups', { id: grp.id }, { cover_url: publicUrl }, true);
+          showToast('อัปโหลดรูปปกกลุ่มตัวอย่างเรียบร้อยแล้ว ✨', 'success');
+        } catch (err) {
+          showToast(formatSafeErrorMessage(err, 'อัปโหลดรูปปกกลุ่มตัวอย่างไม่สำเร็จค่ะ'), 'error');
         }
       });
     }
@@ -5728,12 +6238,14 @@
     /* --- 12.2 จัดการข้อความ ป้ายบัญชี 1:1 เลขบัญชีแบบบรรทัด และกำกับสลิป --- */
     function renderAdminTextsAndPayment() {
       const accounts = appState.shop.paymentAccounts || [];
-      const bannerImg = appState.shop.paymentBannerUrl || appState.shop.qrCodeUrl || DEFAULT_FALLBACK_IMAGES.paymentBanner;
+      const bannerImg = sanitizeMediaSrc(
+        appState.shop.paymentBannerUrl || appState.shop.qrCodeUrl,
+        DEFAULT_FALLBACK_IMAGES.paymentBanner
+      );
       const adminEmailText = uiState.adminUser && uiState.adminUser.email ? uiState.adminUser.email : '-';
 
       return `
         <div class="space-y-5 text-xs">
-          <!-- ข้อมูลร้าน & บัญชีผู้ดูแลระบบปัจจุบัน -->
           <div class="rounded-[2rem] bg-[#fafdff] border border-[#d4f2ff] p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-sm text-sky-950">ข้อมูลร้านค้า & บัญชีผู้ดูแลที่กำลังใช้งาน</h3>
@@ -5753,12 +6265,11 @@
             </div>
           </div>
 
-          <!-- จัดการช่องทางการโอน -->
           <div class="rounded-[2rem] bg-[#fafdff] border border-[#d4f2ff] p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="font-bold text-sm text-sky-950">จัดการช่องทางการโอน (ป้ายบัญชี 1:1 + เลขบัญชี + กำกับสลิป)</h3>
-                <p class="text-[11px] text-slate-500">อัปโหลดป้ายบัญชีขนาด 1:1 และเพิ่ม/ลบเลขบัญชีแบบบรรทัดลงใน Supabase</p>
+                <p class="text-[11px] text-slate-500">อัปโหลดป้ายบัญชีขนาด 1:1 ขึ้น Supabase Storage (shop-public) และจัดการเลขบัญชี</p>
               </div>
               <button type="button" onclick="adminAddPaymentAccount(this)" class="px-3.5 py-1.5 rounded-full bg-[#B3E9FF] text-sky-950 font-bold">+ เพิ่มบรรทัดเลขบัญชี</button>
             </div>
@@ -5770,7 +6281,7 @@
                 <p class="text-[11px] text-slate-500">แสดงด้านบนของรายการเลขบัญชีในหน้าชำระเงิน</p>
                 <label class="inline-block px-4 py-1.5 rounded-full bg-[#B3E9FF] text-sky-950 font-bold cursor-pointer">
                   อัปโหลด & ครอบตัดป้ายบัญชี (1:1)
-                  <input type="file" accept="image/*" class="hidden" onchange="triggerAdminCrop(event, 480, 480, 'paymentBanner')" />
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerAdminCrop(event, 480, 480, 'paymentBanner')" />
                 </label>
               </div>
             </div>
@@ -5821,7 +6332,6 @@
             </div>
           </div>
 
-          <!-- แก้ไขกติกาทุกแท็บ -->
           <div class="rounded-[2rem] bg-[#fafdff] border border-[#d4f2ff] p-4 space-y-3">
             <h3 class="font-bold text-sm text-sky-950">แก้ไขข้อความกติกาในแต่ละแท็บ</h3>
             <div>
@@ -5856,7 +6366,7 @@
           .select()
           .single();
         if (error) {
-          showToast('เพิ่มบัญชีไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มบัญชีไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.shop.paymentAccounts.push({
@@ -5883,7 +6393,7 @@
       await runWithActionLock(`del_pay_${acc.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('payment_accounts').delete().eq('id', acc.id);
         if (error) {
-          showToast('ลบบัญชีไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบบัญชีไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.shop.paymentAccounts.splice(idx, 1);
@@ -5937,21 +6447,24 @@
       if (refreshAdmin) renderAdminPanel();
     }
 
-    /* --- 12.3 จัดการรูปภาพ --- */
+    /* --- 12.3 จัดการรูปภาพ (อัปโหลดขึ้น Supabase Storage Bucket: shop-public) --- */
     function renderAdminImages() {
-      const bannerImg = appState.shop.paymentBannerUrl || appState.shop.qrCodeUrl || DEFAULT_FALLBACK_IMAGES.paymentBanner;
+      const bannerImg = sanitizeMediaSrc(
+        appState.shop.paymentBannerUrl || appState.shop.qrCodeUrl,
+        DEFAULT_FALLBACK_IMAGES.paymentBanner
+      );
       return `
         <div class="space-y-5 text-xs">
           <div class="rounded-[2rem] bg-[#fafdff] border border-[#d4f2ff] p-4 space-y-4">
-            <h3 class="font-bold text-sm text-sky-950">ปรับแต่งโลโก้ร้าน ภาพปก และป้ายบัญชี 1:1 (ครอบตัดและบีบอัดอัตโนมัติ)</h3>
+            <h3 class="font-bold text-sm text-sky-950">ปรับแต่งโลโก้ร้าน ภาพปก และป้ายบัญชี 1:1 (ครอบตัดและอัปโหลดขึ้น Supabase Storage)</h3>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div class="bg-white p-4 rounded-[1.8rem] border border-[#e1f5ff] space-y-2">
                 <div class="font-bold text-sky-900">โลโก้ร้าน</div>
-                <img src="${appState.shop.logoUrl}" class="w-20 h-20 rounded-full object-cover border-2 border-[#B3E9FF] mx-auto" />
+                <img src="${sanitizeMediaSrc(appState.shop.logoUrl, DEFAULT_FALLBACK_IMAGES.logo)}" class="w-20 h-20 rounded-full object-cover border-2 border-[#B3E9FF] mx-auto" />
                 <label class="block text-center py-2 rounded-full bg-[#B3E9FF] text-sky-950 font-bold cursor-pointer">
                   อัปโหลด & ครอบตัดโลโก้
-                  <input type="file" accept="image/*" class="hidden" onchange="triggerAdminCrop(event, 360, 360, 'logo')" />
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerAdminCrop(event, 360, 360, 'logo')" />
                 </label>
                 <div>
                   <label class="block text-[11px] text-slate-600">ขนาดโลโก้: ${appState.shop.logoSize}px</label>
@@ -5965,10 +6478,10 @@
 
               <div class="bg-white p-4 rounded-[1.8rem] border border-[#e1f5ff] space-y-2">
                 <div class="font-bold text-sky-900">ภาพปกหลังโลโก้</div>
-                <img src="${appState.shop.coverUrl}" class="w-full h-20 rounded-2xl object-cover border border-[#e1f5ff]" />
+                <img src="${sanitizeMediaSrc(appState.shop.coverUrl, DEFAULT_FALLBACK_IMAGES.cover)}" class="w-full h-20 rounded-2xl object-cover border border-[#e1f5ff]" />
                 <label class="block text-center py-2 rounded-full bg-[#B3E9FF] text-sky-950 font-bold cursor-pointer">
                   อัปโหลด & ครอบตัดภาพปก
-                  <input type="file" accept="image/*" class="hidden" onchange="triggerAdminCrop(event, 1200, 420, 'cover')" />
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerAdminCrop(event, 1200, 420, 'cover')" />
                 </label>
                 <div>
                   <label class="block text-[11px] text-slate-600">ความสูงภาพปก: ${appState.shop.coverHeight}px</label>
@@ -5981,7 +6494,7 @@
                 <img src="${bannerImg}" class="w-20 h-20 aspect-square rounded-2xl object-cover border border-[#e1f5ff] mx-auto" />
                 <label class="block text-center py-2 rounded-full bg-[#B3E9FF] text-sky-950 font-bold cursor-pointer">
                   อัปโหลด & ครอบตัดป้ายบัญชี 1:1
-                  <input type="file" accept="image/*" class="hidden" onchange="triggerAdminCrop(event, 480, 480, 'paymentBanner')" />
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerAdminCrop(event, 480, 480, 'paymentBanner')" />
                 </label>
               </div>
             </div>
@@ -6022,7 +6535,7 @@
                                 .map(
                                   (imgSrc, imgIdx) => `
                                   <div class="relative w-20 h-14 rounded-2xl overflow-hidden border border-[#d4f2ff] bg-white">
-                                    <img src="${imgSrc}" class="w-full h-full object-cover" />
+                                    <img src="${sanitizeMediaSrc(imgSrc, DEFAULT_FALLBACK_IMAGES.bannerSample)}" class="w-full h-full object-cover" />
                                     <button type="button" onclick="adminRemoveBannerSampleImage(${i}, ${imgIdx})"
                                       title="ลบรูปนี้"
                                       class="w-5 h-5 rounded-full bg-rose-500 text-white text-[11px] flex items-center justify-center absolute top-0.5 right-0.5 shadow">×</button>
@@ -6032,7 +6545,7 @@
                                 .join('')}
                               <label class="px-3.5 py-2 rounded-full bg-[#f0faff] hover:bg-[#B3E9FF] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer inline-flex items-center gap-1.5">
                                 <i class="fa-solid fa-plus"></i> เพิ่มรูปในกล่องนี้
-                                <input type="file" accept="image/*" class="hidden" onchange="triggerBannerSampleAddImage(event, ${i})" />
+                                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerBannerSampleAddImage(event, ${i})" />
                               </label>
                             </div>
                           </div>
@@ -6050,20 +6563,31 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      openImageCropper(file, w, h, async (compressedUrl) => {
-        if (targetKey === 'logo') {
-          appState.shop.logoUrl = compressedUrl;
-          await dbAdminUpsertShopSettings({ logo_url: compressedUrl });
-        } else if (targetKey === 'cover') {
-          appState.shop.coverUrl = compressedUrl;
-          await dbAdminUpsertShopSettings({ cover_url: compressedUrl });
-        } else if (targetKey === 'qr' || targetKey === 'paymentBanner') {
-          appState.shop.paymentBannerUrl = compressedUrl;
-          appState.shop.qrCodeUrl = compressedUrl;
-          await dbAdminUpsertShopSettings({ payment_banner_url: compressedUrl });
+      openImageCropper(file, w, h, async (blob) => {
+        try {
+          const folderMap = {
+            logo: 'branding/logo',
+            cover: 'branding/cover',
+            qr: 'branding/payment',
+            paymentBanner: 'branding/payment'
+          };
+          const publicUrl = await uploadBlobToPublicStorage(blob, folderMap[targetKey] || 'branding', true);
+          if (targetKey === 'logo') {
+            appState.shop.logoUrl = publicUrl;
+            await dbAdminUpsertShopSettings({ logo_url: publicUrl });
+          } else if (targetKey === 'cover') {
+            appState.shop.coverUrl = publicUrl;
+            await dbAdminUpsertShopSettings({ cover_url: publicUrl });
+          } else if (targetKey === 'qr' || targetKey === 'paymentBanner') {
+            appState.shop.paymentBannerUrl = publicUrl;
+            appState.shop.qrCodeUrl = publicUrl;
+            await dbAdminUpsertShopSettings({ payment_banner_url: publicUrl });
+          }
+          renderAdminPanel();
+          showToast('อัปโหลดและบันทึกรูปภาพขึ้น Supabase Storage เรียบร้อยแล้ว ✨', 'success');
+        } catch (err) {
+          showToast(formatSafeErrorMessage(err, 'อัปโหลดรูปภาพไม่สำเร็จค่ะ'), 'error');
         }
-        renderAdminPanel();
-        showToast('บันทึกรูปภาพลงฐานข้อมูลเรียบร้อยแล้ว ✨', 'success');
       });
     }
 
@@ -6080,7 +6604,7 @@
           .select()
           .single();
         if (error) {
-          showToast('เพิ่มกล่องตัวอย่างไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มกล่องตัวอย่างไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.bannerSection.samples.push({
@@ -6100,7 +6624,7 @@
       await runWithActionLock(`del_gal_${gal.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('banner_galleries').delete().eq('id', gal.id);
         if (error) {
-          showToast('ลบกล่องไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบกล่องไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.bannerSection.samples.splice(idx, 1);
@@ -6113,15 +6637,21 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      openImageCropper(file, 640, 420, async (compressedUrl) => {
+      openImageCropper(file, 640, 420, async (blob) => {
         const sample = appState.bannerSection.samples[sampleIdx];
         if (!sample) return;
-        if (!Array.isArray(sample.images)) {
-          sample.images = sample.imageUrl ? [sample.imageUrl] : [];
+        try {
+          const publicUrl = await uploadBlobToPublicStorage(blob, 'banner-galleries', true);
+          if (!Array.isArray(sample.images)) {
+            sample.images = sample.imageUrl ? [sample.imageUrl] : [];
+          }
+          sample.images.push(publicUrl);
+          sample.imageUrl = sample.images[0];
+          await dbAdminUpdate('banner_galleries', { id: sample.id }, { images: sample.images }, true);
+          showToast('เพิ่มรูปในกล่องตัวอย่างเรียบร้อยแล้ว ✨', 'success');
+        } catch (err) {
+          showToast(formatSafeErrorMessage(err, 'เพิ่มรูปภาพไม่สำเร็จค่ะ'), 'error');
         }
-        sample.images.push(compressedUrl);
-        sample.imageUrl = sample.images[0];
-        await dbAdminUpdate('banner_galleries', { id: sample.id }, { images: sample.images }, true);
       });
     }
 
@@ -6179,41 +6709,41 @@
                         <div class="bg-white p-4 rounded-[1.8rem] border border-[#e1f5ff] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                           <div>
                             <label class="text-[10px] text-slate-400 block">รหัสคิว</label>
-                            <input type="text" value="${escapeHtml(q.code)}" onchange="appState.queues[${idx}].code=this.value; dbAdminUpdate('queues', {id:'${q.id}'}, {code:this.value})" class="w-full px-3 py-1.5 rounded-full border border-[#B3E9FF] font-mono font-bold" />
+                            <input type="text" value="${escapeHtml(q.code)}" onchange="adminUpdateQueueField(${idx}, 'code', 'code', this.value)" class="w-full px-3 py-1.5 rounded-full border border-[#B3E9FF] font-mono font-bold" />
                           </div>
                           <div>
                             <label class="text-[10px] text-slate-400 block">วันที่ / เวลา</label>
                             <div class="flex gap-1">
-                              <input type="date" value="${escapeHtml(q.date)}" onchange="appState.queues[${idx}].date=this.value; dbAdminUpdate('queues', {id:'${q.id}'}, {queue_date:this.value})" class="w-1/2 px-2.5 py-1.5 rounded-full border border-[#B3E9FF]" />
-                              <input type="time" value="${escapeHtml(q.time)}" onchange="appState.queues[${idx}].time=this.value; dbAdminUpdate('queues', {id:'${q.id}'}, {queue_time:this.value})" class="w-1/2 px-2.5 py-1.5 rounded-full border border-[#B3E9FF]" />
+                              <input type="date" value="${escapeHtml(q.date)}" onchange="adminUpdateQueueField(${idx}, 'date', 'queue_date', this.value)" class="w-1/2 px-2.5 py-1.5 rounded-full border border-[#B3E9FF]" />
+                              <input type="time" value="${escapeHtml(q.time)}" onchange="adminUpdateQueueField(${idx}, 'time', 'queue_time', this.value)" class="w-1/2 px-2.5 py-1.5 rounded-full border border-[#B3E9FF]" />
                             </div>
                           </div>
                           <div class="sm:col-span-2">
                             <label class="text-[10px] text-slate-400 block">ชื่อคิว / รายละเอียดงาน</label>
-                            <input type="text" value="${escapeHtml(q.title)}" onchange="appState.queues[${idx}].title=this.value; dbAdminUpdate('queues', {id:'${q.id}'}, {title:this.value})" class="w-full px-3 py-1.5 rounded-full border border-[#B3E9FF] font-semibold" />
+                            <input type="text" value="${escapeHtml(q.title)}" onchange="adminUpdateQueueField(${idx}, 'title', 'title', this.value)" class="w-full px-3 py-1.5 rounded-full border border-[#B3E9FF] font-semibold" />
                           </div>
                           <div>
                             <label class="text-[10px] text-slate-400 block">ระดับความเร่งด่วน</label>
-                            <select onchange="appState.queues[${idx}].urgency=this.value; dbAdminUpdate('queues', {id:'${q.id}'}, {urgency:this.value})" class="w-full px-3 py-1.5 rounded-full border border-[#B3E9FF] bg-white font-semibold">
+                            <select onchange="adminUpdateQueueField(${idx}, 'urgency', 'urgency', this.value)" class="w-full px-3 py-1.5 rounded-full border border-[#B3E9FF] bg-white font-semibold">
                               ${urgencyOptions.map((u) => `<option value="${u}" ${q.urgency === u ? 'selected' : ''}>${u}</option>`).join('')}
                             </select>
                           </div>
                           <div>
                             <label class="text-[10px] text-slate-400 block">สถานะงาน</label>
-                            <select onchange="appState.queues[${idx}].status=this.value; dbAdminUpdate('queues', {id:'${q.id}'}, {status:this.value})" class="w-full px-3 py-1.5 rounded-full border border-[#B3E9FF] bg-white font-semibold">
+                            <select onchange="adminUpdateQueueField(${idx}, 'status', 'status', this.value)" class="w-full px-3 py-1.5 rounded-full border border-[#B3E9FF] bg-white font-semibold">
                               ${statusOptions.map((s) => `<option value="${s}" ${q.status === s ? 'selected' : ''}>${s}</option>`).join('')}
                             </select>
                           </div>
                           <div>
                             <label class="text-[10px] text-slate-400 block">ช่องทางติดต่อลูกค้า</label>
-                            <select onchange="appState.queues[${idx}].channel=this.value; dbAdminUpdate('queues', {id:'${q.id}'}, {channel:this.value})" class="w-full px-3 py-1.5 rounded-full border border-[#B3E9FF] bg-white">
+                            <select onchange="adminUpdateQueueField(${idx}, 'channel', 'channel', this.value)" class="w-full px-3 py-1.5 rounded-full border border-[#B3E9FF] bg-white">
                               ${appState.customerChannels.map((c) => `<option value="${escapeHtml(c)}" ${q.channel === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
                             </select>
                           </div>
                           <div class="flex items-end gap-1.5">
                             <div class="flex-1">
                               <label class="text-[10px] text-slate-400 block">ชื่อลูกค้าบนช่องทาง</label>
-                              <input type="text" value="${escapeHtml(q.customerName)}" onchange="appState.queues[${idx}].customerName=this.value; dbAdminUpdate('queues', {id:'${q.id}'}, {customer_name:this.value})" class="w-full px-3 py-1.5 rounded-full border border-[#B3E9FF]" />
+                              <input type="text" value="${escapeHtml(q.customerName)}" onchange="adminUpdateQueueField(${idx}, 'customerName', 'customer_name', this.value)" class="w-full px-3 py-1.5 rounded-full border border-[#B3E9FF]" />
                             </div>
                             <button type="button" onclick="adminDeleteQueue(${idx}, this)" class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 font-semibold">ลบ</button>
                           </div>
@@ -6259,7 +6789,7 @@
           .single();
 
         if (error) {
-          showToast('เพิ่มคิวไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มคิวไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
 
@@ -6285,7 +6815,7 @@
       await runWithActionLock(`del_queue_${q.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('queues').delete().eq('id', q.id);
         if (error) {
-          showToast('ลบคิวไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบคิวไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.queues.splice(idx, 1);
@@ -6387,7 +6917,7 @@
           .select()
           .single();
         if (error) {
-          showToast('เพิ่มเพลงไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มเพลงไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.bgm.tracks.push({
@@ -6407,7 +6937,7 @@
       await runWithActionLock(`del_bgm_${tr.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('bgm_tracks').delete().eq('id', tr.id);
         if (error) {
-          showToast('ลบเพลงไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบเพลงไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.bgm.tracks.splice(idx, 1);
@@ -6428,7 +6958,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <h3 class="font-bold text-sm text-sky-950">จัดการช่องทางติดต่อส่วนกลาง</h3>
-                <p class="text-[11px] text-slate-500">แก้ไขครั้งเดียว อัปเดตทั้งแท็บติดต่อ แท็บคลิปสำเร็จ งานป้าย งานคิวชีต และงานเว็บไซต์ทันที</p>
+                <p class="text-[11px] text-slate-500">อัปโหลดไอคอนขึ้น Supabase Storage (shop-public) และแก้ไขลิงก์ทุกหน้าพร้อมกัน</p>
               </div>
               <button type="button" onclick="adminAddContact(this)" class="px-3.5 py-1.5 rounded-full bg-[#B3E9FF] text-sky-950 font-bold">+ เพิ่มช่องทางติดต่อ</button>
             </div>
@@ -6441,10 +6971,10 @@
                       .map(
                         (c, i) => `
                         <div class="bg-white p-3.5 rounded-[1.8rem] border border-[#e1f5ff] flex flex-wrap items-center gap-3">
-                          <img src="${c.iconUrl}" class="w-11 h-11 rounded-full object-cover border border-[#e1f5ff]" />
+                          <img src="${sanitizeMediaSrc(c.iconUrl, DEFAULT_FALLBACK_IMAGES.contact)}" class="w-11 h-11 rounded-full object-cover border border-[#e1f5ff]" />
                           <label class="px-3 py-1.5 rounded-full bg-[#f0faff] border border-[#B3E9FF] text-sky-950 font-semibold cursor-pointer">
                             เปลี่ยนไอคอน
-                            <input type="file" accept="image/*" class="hidden" onchange="triggerContactIconCrop(event, ${i})" />
+                            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="triggerContactIconCrop(event, ${i})" />
                           </label>
                           <input type="text" value="${escapeHtml(c.type)}" onchange="appState.contacts[${i}].type=this.value; dbAdminUpdate('contacts', {id:'${c.id}'}, {contact_type:this.value})" placeholder="ประเภทช่องทาง (กรอกเอง)" class="px-3 py-1.5 rounded-full border border-[#B3E9FF] w-36 font-semibold" />
                           <input type="text" value="${escapeHtml(c.name)}" onchange="appState.contacts[${i}].name=this.value; dbAdminUpdate('contacts', {id:'${c.id}'}, {name:this.value})" placeholder="ชื่อช่องทาง" class="px-3 py-1.5 rounded-full border border-[#B3E9FF] w-44" />
@@ -6476,7 +7006,7 @@
           .select()
           .single();
         if (error) {
-          showToast('เพิ่มช่องทางติดต่อไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'เพิ่มช่องทางติดต่อไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.contacts.push({
@@ -6497,7 +7027,7 @@
       await runWithActionLock(`del_contact_${c.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('contacts').delete().eq('id', c.id);
         if (error) {
-          showToast('ลบช่องทางติดต่อไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'ลบช่องทางติดต่อไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.contacts.splice(idx, 1);
@@ -6510,16 +7040,21 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      openImageCropper(file, 200, 200, async (compressedUrl) => {
+      openImageCropper(file, 200, 200, async (blob) => {
         const c = appState.contacts[idx];
-        if (c) {
-          c.iconUrl = compressedUrl;
-          await dbAdminUpdate('contacts', { id: c.id }, { icon_url: compressedUrl }, true);
+        if (!c) return;
+        try {
+          const publicUrl = await uploadBlobToPublicStorage(blob, 'contacts', true);
+          c.iconUrl = publicUrl;
+          await dbAdminUpdate('contacts', { id: c.id }, { icon_url: publicUrl }, true);
+          showToast('อัปโหลดไอคอนช่องทางติดต่อเรียบร้อยแล้ว ✨', 'success');
+        } catch (err) {
+          showToast(formatSafeErrorMessage(err, 'อัปโหลดไอคอนไม่สำเร็จค่ะ'), 'error');
         }
       });
     }
 
-    /* --- รายการออเดอร์เติมเกมที่เข้ามา --- */
+    /* --- รายการออเดอร์เติมเกมที่เข้ามา (สลิปดึงจาก shop-private ด้วย Signed URL) --- */
     function renderAdminOrders() {
       if (!appState.gameOrders.length) {
         return '<div class="text-center text-xs text-slate-400 py-8">ไม่มีข้อมูลรายการสั่งซื้อเติมเกมเข้ามา</div>';
@@ -6532,9 +7067,11 @@
               <div class="bg-[#fafdff] p-3.5 rounded-[1.6rem] border border-[#e1f5ff] flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-3 min-w-0">
                   ${
-                    o.slipImageUrl
-                      ? `<img src="${o.slipImageUrl}" onclick="openOrderSlipLightbox(${i})"
-                          class="w-12 h-12 rounded-2xl object-cover border border-[#B3E9FF] cursor-pointer shrink-0" title="คลิกเพื่อดูสลิป" />`
+                    o.slipFilePath
+                      ? `<button type="button" onclick="openOrderSlipLightbox(${i})"
+                          class="px-3 py-1.5 rounded-full bg-[#f0faff] hover:bg-[#B3E9FF] border border-[#B3E9FF] text-sky-900 font-bold text-[11px] shrink-0">
+                          <i class="fa-solid fa-file-invoice-dollar mr-1"></i>ดูสลิปส่วนตัว
+                        </button>`
                       : ''
                   }
                   <div class="min-w-0">
@@ -6551,10 +7088,16 @@
       `;
     }
 
-    function openOrderSlipLightbox(idx) {
+    async function openOrderSlipLightbox(idx) {
       const o = appState.gameOrders[idx];
-      if (!o || !o.slipImageUrl) return;
-      openLightbox(o.slipImageUrl, null, 0, `สลิปออเดอร์ ${o.orderCode || ''}`);
+      if (!o || !o.slipFilePath) return;
+      try {
+        showToast('กำลังเปิดสลิปจากพื้นที่ส่วนตัว...', 'info');
+        const signedUrl = await resolvePrivateStorageSignedUrl(o.slipFilePath, 300);
+        openLightbox(signedUrl, null, 0, `สลิปออเดอร์ ${o.orderCode || ''}`);
+      } catch (err) {
+        showToast(formatSafeErrorMessage(err, 'ไม่สามารถเปิดสลิปได้ในขณะนี้ค่ะ'), 'error');
+      }
     }
 
     async function adminCompleteGameOrder(idx, btnEl) {
@@ -6563,7 +7106,7 @@
       await runWithActionLock(`done_order_${o.id}`, btnEl, async () => {
         const { error } = await supabaseClient.from('game_orders').delete().eq('id', o.id);
         if (error) {
-          showToast('อัปเดตออเดอร์ไม่สำเร็จ: ' + error.message, 'error');
+          showToast(formatSafeErrorMessage(error, 'อัปเดตออเดอร์ไม่สำเร็จ กรุณาลองใหม่ค่ะ'), 'error');
           return;
         }
         appState.gameOrders.splice(idx, 1);
@@ -6597,15 +7140,89 @@
     });
 
     /* =========================================================================
+       8.1 ระบบหน้าโหลดก่อนเข้าร้าน (Pre-loader Splash Screen)
+       ========================================================================= */
+    let preloaderState = {
+      progress: 0,
+      dataReady: false,
+      completed: false,
+      timerId: null
+    };
+
+    function updatePreloaderUI(percent, customLabel = null) {
+      const bar = document.getElementById('preloaderProgressBar');
+      const pctText = document.getElementById('preloaderPercentText');
+      const statusText = document.getElementById('preloaderStatusText');
+      const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+      if (bar) bar.style.width = `${clamped}%`;
+      if (pctText) pctText.textContent = `${clamped}%`;
+      if (statusText && customLabel !== null) {
+        statusText.textContent = customLabel;
+      }
+    }
+
+    function startPreloaderSequence() {
+      const preloaderLogo = document.getElementById('preloaderLogoImg');
+      if (preloaderLogo && !preloaderLogo.src) {
+        preloaderLogo.src = appState.shop.logoUrl || DEFAULT_FALLBACK_IMAGES.logo;
+      }
+      updatePreloaderUI(0, 'Loading…');
+
+      preloaderState.timerId = setInterval(() => {
+        if (preloaderState.completed) {
+          clearInterval(preloaderState.timerId);
+          return;
+        }
+        if (!preloaderState.dataReady) {
+          if (preloaderState.progress < 88) {
+            const step = preloaderState.progress < 50 ? 6 : preloaderState.progress < 75 ? 3 : 1;
+            preloaderState.progress = Math.min(88, preloaderState.progress + step);
+            updatePreloaderUI(preloaderState.progress, 'Loading…');
+          }
+        } else {
+          preloaderState.progress = Math.min(100, preloaderState.progress + 9);
+          if (preloaderState.progress >= 100) {
+            preloaderState.completed = true;
+            clearInterval(preloaderState.timerId);
+            updatePreloaderUI(100, 'Welcome to CCream Shop');
+
+            const statusText = document.getElementById('preloaderStatusText');
+            if (statusText) {
+              statusText.classList.remove('text-sky-950');
+              statusText.classList.add('text-sky-600', 'scale-105');
+            }
+
+            setTimeout(() => {
+              const screen = document.getElementById('shopPreloaderScreen');
+              if (screen) {
+                screen.classList.add('preloader-hidden');
+                setTimeout(() => {
+                  screen.style.display = 'none';
+                }, 650);
+              }
+            }, 1150);
+          } else {
+            updatePreloaderUI(preloaderState.progress, 'Loading…');
+          }
+        }
+      }, 45);
+    }
+
+    /* =========================================================================
        9. เริ่มต้นทำงานทันทีเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
        ========================================================================= */
     async function bootApp() {
+      startPreloaderSequence();
       renderHeader();
       renderActiveTab();
       updateSpeakerIcon();
 
-      await verifyCurrentAdminSession();
-      await loadPublicDataFromSupabase();
+      try {
+        await verifyCurrentAdminSession();
+        await loadPublicDataFromSupabase();
+      } finally {
+        preloaderState.dataReady = true;
+      }
 
       if (appState.bgm.enabled && (appState.bgm.tracks || []).length) {
         playBackgroundMusic();
