@@ -5793,7 +5793,7 @@
                           </label>
                           <input type="text" value="${escapeHtml(s.title)}" onchange="appState.storeServices[${i}].title=this.value; dbAdminUpdate('store_services', {id:'${s.id}'}, {title:this.value})" class="px-3 py-1.5 rounded-full border border-[#B3E9FF] font-semibold w-40" />
                           <input type="text" value="${escapeHtml(s.description)}" onchange="appState.storeServices[${i}].description=this.value; dbAdminUpdate('store_services', {id:'${s.id}'}, {description:this.value})" class="px-3 py-1.5 rounded-full border border-[#B3E9FF] flex-1 min-w-[150px]" />
-                          <select onchange="appState.storeServices[${i}].targetTabId=this.value; dbAdminUpdate('store_services', {id:'${s.id}'}, {target_tab_id:this.value})" class="px-3 py-1.5 rounded-full border border-[#B3E9FF] bg-white">
+                          <select onchange="adminUpdateStoreServiceTargetTab(${i}, this.value)" class="px-3 py-1.5 rounded-full border border-[#B3E9FF] bg-white">
                             ${appState.tabs.map((t) => `<option value="${escapeHtml(t.id)}" ${s.targetTabId === t.id ? 'selected' : ''}>ลิงก์ไป: ${escapeHtml(t.label)}</option>`).join('')}
                           </select>
                           <div class="flex gap-1">
@@ -6050,15 +6050,48 @@
       await dbAdminUpdate('store_highlights', { id: hl.id }, { cover_url: hl.imageUrl, images: hl.images }, true);
     }
 
+    async function ensureNavigationTabsInDb() {
+      if (!Array.isArray(appState.tabs) || !appState.tabs.length) return;
+      const rows = appState.tabs.map((t, idx) => ({
+        id: t.id,
+        label: t.label,
+        icon: t.icon || 'fa-star',
+        tab_type: t.type || 'builtin',
+        visible: t.visible !== false,
+        description: t.description || '',
+        sort_order: idx
+      }));
+      await supabaseClient.from('navigation_tabs').upsert(rows, { onConflict: 'id' });
+    }
+
+    async function adminUpdateStoreServiceTargetTab(srvIdx, targetTabId) {
+      const srv = appState.storeServices[srvIdx];
+      if (!srv) return;
+      srv.targetTabId = targetTabId;
+      await ensureNavigationTabsInDb();
+      await dbAdminUpdate('store_services', { id: srv.id }, { target_tab_id: targetTabId || null });
+    }
+
     async function adminAddStoreService(btnEl) {
       await runWithActionLock('add_store_service', btnEl, async () => {
+        const stillAdmin = await verifyCurrentAdminSession();
+        if (!stillAdmin) {
+          showToast('เซสชันแอดมินหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้งค่ะ', 'error');
+          return;
+        }
+        await ensureNavigationTabsInDb();
+        const defaultTabId = appState.tabs.some((t) => t.id === 'contacts')
+          ? 'contacts'
+          : appState.tabs[0]
+          ? appState.tabs[0].id
+          : null;
         const defaultImg = DEFAULT_FALLBACK_IMAGES.service;
         const { data, error } = await supabaseClient
           .from('store_services')
           .insert({
             title: 'บริการใหม่',
             description: 'คลิกเพื่อดูรายละเอียดบริการ',
-            target_tab_id: 'contacts',
+            target_tab_id: defaultTabId,
             image_url: defaultImg,
             sort_order: appState.storeServices.length
           })
@@ -6077,6 +6110,7 @@
         });
         renderActiveTab();
         renderAdminPanel();
+        showToast('เพิ่มบริการหน้าร้านเรียบร้อยแล้ว ✨', 'success');
       });
     }
 
